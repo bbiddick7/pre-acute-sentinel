@@ -1,0 +1,16 @@
+feature,label,importance
+adl_drop_7d,ADL decline (7-day),0.1359920811076864
+sbp_sd_72h,Blood-pressure volatility (72h),0.1105034884693735
+temp_latest_f,Recent temperature,0.10023808348842271
+o2_sd_72h,O₂ saturation volatility (72h),0.09455785800037828
+temp_sd_72h,Temperature volatility (72h),0.08203862091094691
+length_of_stay_days,Length of stay,0.07699286948298502
+sbp_latest,Recent systolic BP,0.07686550952569543
+days_since_last_hosp,Days since last hospitalization,0.0749339667948443
+hr_sd_72h,Heart-rate volatility (72h),0.07377469661597875
+age,Advanced age,0.064747318521617
+abnormal_labs_count,Abnormal lab values,0.034866288659896494
+o2_sat_latest,Recent O₂ saturation,0.03141310817626793
+nlp_trigger_count_24h,Concerning notes keywords (24h),0.02270088165036005
+distinct_caregivers_48h,Staffing inconsistency,0.01736694056207746
+new_high_risk_med_72h,New high-risk medication,0.0030082880334698883

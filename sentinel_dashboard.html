@@ -1,0 +1,2223 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Pre-Acute Sentinel</title>
+<style>
+  :root { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+  body { margin:0; background:#F7F9FB; color:#1F2937; }
+  .wrap { max-width: 1200px; margin: 0 auto; padding: 24px; }
+  header { display:flex; justify-content:space-between; align-items:flex-end; margin-bottom:18px; }
+  h1 { margin:0; font-size: 1.9rem; }
+  .sub { color:#6B7280; font-size:0.95rem; }
+  .kpis { display:grid; grid-template-columns: repeat(4, 1fr); gap:14px; margin-bottom:24px; }
+  .kpi { padding:18px; border-radius:12px; border:1px solid #E5E7EB; }
+  .kpi-label { color:#6B7280; font-size:0.85rem; text-transform:uppercase; letter-spacing:0.04em; }
+  .kpi-num { font-size:3rem; font-weight:700; line-height:1.05; margin-top:4px; }
+  .kpi-sub { color:#6B7280; font-size:0.9rem; }
+  .tabs { display:flex; gap:6px; border-bottom:1px solid #E5E7EB; margin-bottom:18px; }
+  .tab { padding:10px 18px; cursor:pointer; border-radius:8px 8px 0 0; font-weight:500; color:#6B7280; }
+  .tab.active { background:white; color:#1F2937; border:1px solid #E5E7EB; border-bottom:1px solid white; margin-bottom:-1px; }
+  .panel { display:none; }
+  .panel.active { display:block; }
+  .resident { padding:14px 16px; border-radius:10px; border:1px solid #E5E7EB; margin-bottom:10px; }
+  .resident-head { display:flex; justify-content:space-between; align-items:center; }
+  .badge { display:inline-block; padding:4px 10px; border-radius:999px; color:white;
+            font-weight:600; font-size:0.85rem; margin-right:10px; }
+  .rid { font-size:1.1rem; }
+  .muted { color:#6B7280; font-size:0.9rem; }
+  .drivers { margin-top:8px; }
+  .actual { color:#374151; font-size:0.85rem; font-style:italic; }
+  details { margin-top:8px; }
+  summary { cursor:pointer; font-weight:600; color:#374151; }
+  .fi-row { display:grid; grid-template-columns: 240px 1fr 60px; gap:10px; align-items:center;
+             padding:6px 0; }
+  .fi-label { color:#374151; font-size:0.95rem; }
+  .fi-bar-wrap { background:#E5E7EB; border-radius:4px; height:14px; }
+  .fi-bar { background:#1E40AF; height:100%; border-radius:4px; }
+  .fi-val { font-family:monospace; color:#6B7280; font-size:0.85rem; text-align:right; }
+  table { width:100%; border-collapse:collapse; margin-top:10px; background:white; border-radius:8px; overflow:hidden; }
+  th, td { padding:10px 14px; text-align:left; border-bottom:1px solid #E5E7EB; }
+  th { background:#F3F4F6; font-size:0.85rem; color:#6B7280; text-transform:uppercase; letter-spacing:0.04em; }
+  .metrics-grid { display:grid; grid-template-columns: repeat(4,1fr); gap:14px; margin:18px 0; }
+  .metric-card { background:white; padding:14px; border-radius:10px; border:1px solid #E5E7EB; }
+  .metric-card .v { font-size:1.7rem; font-weight:700; }
+  footer { margin-top:32px; padding-top:18px; border-top:1px solid #E5E7EB;
+            color:#6B7280; font-size:0.85rem; }
+</style>
+</head><body>
+<div class="wrap">
+
+<header>
+  <div>
+    <h1>🚨 Pre-Acute Sentinel</h1>
+    <div class="sub">Morning clinical huddle — 48–72 hour decline forecast</div>
+  </div>
+  <div class="sub">Cohort: <strong>400</strong> · Refreshed Tue May 12, 2026 · 06:00</div>
+</header>
+
+<div class="kpis">
+  
+    <div class="kpi" style="background:#FCE4E2;border-color:#C0392B">
+      <div class="kpi-label">Red tier</div>
+      <div class="kpi-num" style="color:#C0392B">60</div>
+      <div class="kpi-sub">residents</div>
+    </div>
+  
+    <div class="kpi" style="background:#FCEFE0;border-color:#E67E22">
+      <div class="kpi-label">Yellow tier</div>
+      <div class="kpi-num" style="color:#E67E22">100</div>
+      <div class="kpi-sub">residents</div>
+    </div>
+  
+    <div class="kpi" style="background:#E6F4EA;border-color:#27AE60">
+      <div class="kpi-label">Green tier</div>
+      <div class="kpi-num" style="color:#27AE60">240</div>
+      <div class="kpi-sub">residents</div>
+    </div>
+  <div class="kpi" style="background:white">
+    <div class="kpi-label">Avg risk score</div>
+    <div class="kpi-num">40</div>
+    <div class="kpi-sub">across cohort (1-100)</div>
+  </div>
+</div>
+
+<div class="tabs">
+  <div class="tab active" data-tab="hot">🔴 Hot List</div>
+  <div class="tab" data-tab="wing">🏥 Wing View</div>
+  <div class="tab" data-tab="model">📊 Model Health</div>
+</div>
+
+<div class="panel active" id="hot">
+  
+    <div class="resident" style="background:#FCE4E2;border-left:6px solid #C0392B">
+      <div class="resident-head">
+        <div>
+          <span class="badge" style="background:#C0392B">Red · 75/100</span>
+          <strong class="rid">R1104</strong>
+          <span class="muted">· 81F · D — Skilled Rehab</span>
+        </div>
+        <span class='actual'>⚠ Actual event in 72h</span>
+      </div>
+      <div class="drivers"><strong>Top drivers:</strong> <span class="muted">Recent temperature · Blood-pressure volatility (72h) · ADL decline (7-day)</span></div>
+      <details><summary>Clinical pathway</summary><ul><li>Bedside RN assessment within 1 hour</li><li>Repeat vitals q4h × 24h</li><li>Notify Medical Director / on-call</li><li>Consider in-house labs (CBC, BMP, UA)</li><li>Treat-in-place evaluation before any transfer</li></ul></details>
+    </div>
+
+    <div class="resident" style="background:#FCE4E2;border-left:6px solid #C0392B">
+      <div class="resident-head">
+        <div>
+          <span class="badge" style="background:#C0392B">Red · 74/100</span>
+          <strong class="rid">R1265</strong>
+          <span class="muted">· 84M · B — Long-Term</span>
+        </div>
+        <span class='actual'>⚠ Actual event in 72h</span>
+      </div>
+      <div class="drivers"><strong>Top drivers:</strong> <span class="muted">Recent temperature · Blood-pressure volatility (72h) · ADL decline (7-day)</span></div>
+      <details><summary>Clinical pathway</summary><ul><li>Bedside RN assessment within 1 hour</li><li>Repeat vitals q4h × 24h</li><li>Notify Medical Director / on-call</li><li>Consider in-house labs (CBC, BMP, UA)</li><li>Treat-in-place evaluation before any transfer</li></ul></details>
+    </div>
+
+    <div class="resident" style="background:#FCE4E2;border-left:6px solid #C0392B">
+      <div class="resident-head">
+        <div>
+          <span class="badge" style="background:#C0392B">Red · 70/100</span>
+          <strong class="rid">R1396</strong>
+          <span class="muted">· 77F · B — Long-Term</span>
+        </div>
+        <span class='actual'>⚠ Actual event in 72h</span>
+      </div>
+      <div class="drivers"><strong>Top drivers:</strong> <span class="muted">ADL decline (7-day) · Blood-pressure volatility (72h) · Heart-rate volatility (72h)</span></div>
+      <details><summary>Clinical pathway</summary><ul><li>Bedside RN assessment within 1 hour</li><li>Repeat vitals q4h × 24h</li><li>Notify Medical Director / on-call</li><li>Consider in-house labs (CBC, BMP, UA)</li><li>Treat-in-place evaluation before any transfer</li></ul></details>
+    </div>
+
+    <div class="resident" style="background:#FCE4E2;border-left:6px solid #C0392B">
+      <div class="resident-head">
+        <div>
+          <span class="badge" style="background:#C0392B">Red · 68/100</span>
+          <strong class="rid">R1041</strong>
+          <span class="muted">· 92F · D — Skilled Rehab</span>
+        </div>
+        <span class='actual'>⚠ Actual event in 72h</span>
+      </div>
+      <div class="drivers"><strong>Top drivers:</strong> <span class="muted">ADL decline (7-day) · Days since last hospitalization · Heart-rate volatility (72h)</span></div>
+      <details><summary>Clinical pathway</summary><ul><li>Bedside RN assessment within 1 hour</li><li>Repeat vitals q4h × 24h</li><li>Notify Medical Director / on-call</li><li>Consider in-house labs (CBC, BMP, UA)</li><li>Treat-in-place evaluation before any transfer</li></ul></details>
+    </div>
+
+    <div class="resident" style="background:#FCE4E2;border-left:6px solid #C0392B">
+      <div class="resident-head">
+        <div>
+          <span class="badge" style="background:#C0392B">Red · 67/100</span>
+          <strong class="rid">R1049</strong>
+          <span class="muted">· 94F · A — Long-Term</span>
+        </div>
+        <span class='actual'>⚠ Actual event in 72h</span>
+      </div>
+      <div class="drivers"><strong>Top drivers:</strong> <span class="muted">ADL decline (7-day) · Blood-pressure volatility (72h) · Advanced age</span></div>
+      <details><summary>Clinical pathway</summary><ul><li>Bedside RN assessment within 1 hour</li><li>Repeat vitals q4h × 24h</li><li>Notify Medical Director / on-call</li><li>Consider in-house labs (CBC, BMP, UA)</li><li>Treat-in-place evaluation before any transfer</li></ul></details>
+    </div>
+
+    <div class="resident" style="background:#FCE4E2;border-left:6px solid #C0392B">
+      <div class="resident-head">
+        <div>
+          <span class="badge" style="background:#C0392B">Red · 67/100</span>
+          <strong class="rid">R1312</strong>
+          <span class="muted">· 86M · D — Skilled Rehab</span>
+        </div>
+        <span class='actual'>⚠ Actual event in 72h</span>
+      </div>
+      <div class="drivers"><strong>Top drivers:</strong> <span class="muted">ADL decline (7-day) · Temperature volatility (72h) · Concerning notes keywords (24h)</span></div>
+      <details><summary>Clinical pathway</summary><ul><li>Bedside RN assessment within 1 hour</li><li>Repeat vitals q4h × 24h</li><li>Notify Medical Director / on-call</li><li>Consider in-house labs (CBC, BMP, UA)</li><li>Treat-in-place evaluation before any transfer</li></ul></details>
+    </div>
+
+    <div class="resident" style="background:#FCE4E2;border-left:6px solid #C0392B">
+      <div class="resident-head">
+        <div>
+          <span class="badge" style="background:#C0392B">Red · 67/100</span>
+          <strong class="rid">R1069</strong>
+          <span class="muted">· 80F · D — Skilled Rehab</span>
+        </div>
+        <span class='actual'>⚠ Actual event in 72h</span>
+      </div>
+      <div class="drivers"><strong>Top drivers:</strong> <span class="muted">ADL decline (7-day) · Blood-pressure volatility (72h) · Days since last hospitalization</span></div>
+      <details><summary>Clinical pathway</summary><ul><li>Bedside RN assessment within 1 hour</li><li>Repeat vitals q4h × 24h</li><li>Notify Medical Director / on-call</li><li>Consider in-house labs (CBC, BMP, UA)</li><li>Treat-in-place evaluation before any transfer</li></ul></details>
+    </div>
+
+    <div class="resident" style="background:#FCE4E2;border-left:6px solid #C0392B">
+      <div class="resident-head">
+        <div>
+          <span class="badge" style="background:#C0392B">Red · 66/100</span>
+          <strong class="rid">R1308</strong>
+          <span class="muted">· 69M · A — Long-Term</span>
+        </div>
+        <span class='actual'>⚠ Actual event in 72h</span>
+      </div>
+      <div class="drivers"><strong>Top drivers:</strong> <span class="muted">Recent temperature · Blood-pressure volatility (72h) · Recent O₂ saturation</span></div>
+      <details><summary>Clinical pathway</summary><ul><li>Bedside RN assessment within 1 hour</li><li>Repeat vitals q4h × 24h</li><li>Notify Medical Director / on-call</li><li>Consider in-house labs (CBC, BMP, UA)</li><li>Treat-in-place evaluation before any transfer</li></ul></details>
+    </div>
+
+    <div class="resident" style="background:#FCE4E2;border-left:6px solid #C0392B">
+      <div class="resident-head">
+        <div>
+          <span class="badge" style="background:#C0392B">Red · 66/100</span>
+          <strong class="rid">R1317</strong>
+          <span class="muted">· 101M · A — Long-Term</span>
+        </div>
+        <span class='actual'>⚠ Actual event in 72h</span>
+      </div>
+      <div class="drivers"><strong>Top drivers:</strong> <span class="muted">Blood-pressure volatility (72h) · Advanced age · Heart-rate volatility (72h)</span></div>
+      <details><summary>Clinical pathway</summary><ul><li>Bedside RN assessment within 1 hour</li><li>Repeat vitals q4h × 24h</li><li>Notify Medical Director / on-call</li><li>Consider in-house labs (CBC, BMP, UA)</li><li>Treat-in-place evaluation before any transfer</li></ul></details>
+    </div>
+
+    <div class="resident" style="background:#FCE4E2;border-left:6px solid #C0392B">
+      <div class="resident-head">
+        <div>
+          <span class="badge" style="background:#C0392B">Red · 66/100</span>
+          <strong class="rid">R1356</strong>
+          <span class="muted">· 89F · A — Long-Term</span>
+        </div>
+        
+      </div>
+      <div class="drivers"><strong>Top drivers:</strong> <span class="muted">Recent temperature · Blood-pressure volatility (72h) · Advanced age</span></div>
+      <details><summary>Clinical pathway</summary><ul><li>Bedside RN assessment within 1 hour</li><li>Repeat vitals q4h × 24h</li><li>Notify Medical Director / on-call</li><li>Consider in-house labs (CBC, BMP, UA)</li><li>Treat-in-place evaluation before any transfer</li></ul></details>
+    </div>
+
+    <div class="resident" style="background:#FCE4E2;border-left:6px solid #C0392B">
+      <div class="resident-head">
+        <div>
+          <span class="badge" style="background:#C0392B">Red · 66/100</span>
+          <strong class="rid">R1202</strong>
+          <span class="muted">· 88M · C — Memory Care</span>
+        </div>
+        
+      </div>
+      <div class="drivers"><strong>Top drivers:</strong> <span class="muted">ADL decline (7-day) · Heart-rate volatility (72h) · Blood-pressure volatility (72h)</span></div>
+      <details><summary>Clinical pathway</summary><ul><li>Bedside RN assessment within 1 hour</li><li>Repeat vitals q4h × 24h</li><li>Notify Medical Director / on-call</li><li>Consider in-house labs (CBC, BMP, UA)</li><li>Treat-in-place evaluation before any transfer</li></ul></details>
+    </div>
+
+    <div class="resident" style="background:#FCE4E2;border-left:6px solid #C0392B">
+      <div class="resident-head">
+        <div>
+          <span class="badge" style="background:#C0392B">Red · 65/100</span>
+          <strong class="rid">R1124</strong>
+          <span class="muted">· 86F · D — Skilled Rehab</span>
+        </div>
+        <span class='actual'>⚠ Actual event in 72h</span>
+      </div>
+      <div class="drivers"><strong>Top drivers:</strong> <span class="muted">Recent temperature · Blood-pressure volatility (72h) · Concerning notes keywords (24h)</span></div>
+      <details><summary>Clinical pathway</summary><ul><li>Bedside RN assessment within 1 hour</li><li>Repeat vitals q4h × 24h</li><li>Notify Medical Director / on-call</li><li>Consider in-house labs (CBC, BMP, UA)</li><li>Treat-in-place evaluation before any transfer</li></ul></details>
+    </div>
+
+    <div class="resident" style="background:#FCE4E2;border-left:6px solid #C0392B">
+      <div class="resident-head">
+        <div>
+          <span class="badge" style="background:#C0392B">Red · 65/100</span>
+          <strong class="rid">R1341</strong>
+          <span class="muted">· 82M · C — Memory Care</span>
+        </div>
+        <span class='actual'>⚠ Actual event in 72h</span>
+      </div>
+      <div class="drivers"><strong>Top drivers:</strong> <span class="muted">Blood-pressure volatility (72h) · Recent systolic BP · Temperature volatility (72h)</span></div>
+      <details><summary>Clinical pathway</summary><ul><li>Bedside RN assessment within 1 hour</li><li>Repeat vitals q4h × 24h</li><li>Notify Medical Director / on-call</li><li>Consider in-house labs (CBC, BMP, UA)</li><li>Treat-in-place evaluation before any transfer</li></ul></details>
+    </div>
+
+    <div class="resident" style="background:#FCE4E2;border-left:6px solid #C0392B">
+      <div class="resident-head">
+        <div>
+          <span class="badge" style="background:#C0392B">Red · 65/100</span>
+          <strong class="rid">R1371</strong>
+          <span class="muted">· 73M · A — Long-Term</span>
+        </div>
+        <span class='actual'>⚠ Actual event in 72h</span>
+      </div>
+      <div class="drivers"><strong>Top drivers:</strong> <span class="muted">Recent temperature · Recent systolic BP · Heart-rate volatility (72h)</span></div>
+      <details><summary>Clinical pathway</summary><ul><li>Bedside RN assessment within 1 hour</li><li>Repeat vitals q4h × 24h</li><li>Notify Medical Director / on-call</li><li>Consider in-house labs (CBC, BMP, UA)</li><li>Treat-in-place evaluation before any transfer</li></ul></details>
+    </div>
+
+    <div class="resident" style="background:#FCE4E2;border-left:6px solid #C0392B">
+      <div class="resident-head">
+        <div>
+          <span class="badge" style="background:#C0392B">Red · 65/100</span>
+          <strong class="rid">R1110</strong>
+          <span class="muted">· 90M · A — Long-Term</span>
+        </div>
+        <span class='actual'>⚠ Actual event in 72h</span>
+      </div>
+      <div class="drivers"><strong>Top drivers:</strong> <span class="muted">ADL decline (7-day) · Length of stay · Recent temperature</span></div>
+      <details><summary>Clinical pathway</summary><ul><li>Bedside RN assessment within 1 hour</li><li>Repeat vitals q4h × 24h</li><li>Notify Medical Director / on-call</li><li>Consider in-house labs (CBC, BMP, UA)</li><li>Treat-in-place evaluation before any transfer</li></ul></details>
+    </div>
+
+    <div class="resident" style="background:#FCE4E2;border-left:6px solid #C0392B">
+      <div class="resident-head">
+        <div>
+          <span class="badge" style="background:#C0392B">Red · 64/100</span>
+          <strong class="rid">R1275</strong>
+          <span class="muted">· 81M · A — Long-Term</span>
+        </div>
+        <span class='actual'>⚠ Actual event in 72h</span>
+      </div>
+      <div class="drivers"><strong>Top drivers:</strong> <span class="muted">ADL decline (7-day) · Heart-rate volatility (72h) · Temperature volatility (72h)</span></div>
+      <details><summary>Clinical pathway</summary><ul><li>Bedside RN assessment within 1 hour</li><li>Repeat vitals q4h × 24h</li><li>Notify Medical Director / on-call</li><li>Consider in-house labs (CBC, BMP, UA)</li><li>Treat-in-place evaluation before any transfer</li></ul></details>
+    </div>
+
+    <div class="resident" style="background:#FCE4E2;border-left:6px solid #C0392B">
+      <div class="resident-head">
+        <div>
+          <span class="badge" style="background:#C0392B">Red · 63/100</span>
+          <strong class="rid">R1332</strong>
+          <span class="muted">· 77M · D — Skilled Rehab</span>
+        </div>
+        <span class='actual'>⚠ Actual event in 72h</span>
+      </div>
+      <div class="drivers"><strong>Top drivers:</strong> <span class="muted">ADL decline (7-day) · Temperature volatility (72h) · Heart-rate volatility (72h)</span></div>
+      <details><summary>Clinical pathway</summary><ul><li>Bedside RN assessment within 1 hour</li><li>Repeat vitals q4h × 24h</li><li>Notify Medical Director / on-call</li><li>Consider in-house labs (CBC, BMP, UA)</li><li>Treat-in-place evaluation before any transfer</li></ul></details>
+    </div>
+
+    <div class="resident" style="background:#FCE4E2;border-left:6px solid #C0392B">
+      <div class="resident-head">
+        <div>
+          <span class="badge" style="background:#C0392B">Red · 63/100</span>
+          <strong class="rid">R1111</strong>
+          <span class="muted">· 93F · A — Long-Term</span>
+        </div>
+        <span class='actual'>⚠ Actual event in 72h</span>
+      </div>
+      <div class="drivers"><strong>Top drivers:</strong> <span class="muted">ADL decline (7-day) · Blood-pressure volatility (72h) · O₂ saturation volatility (72h)</span></div>
+      <details><summary>Clinical pathway</summary><ul><li>Bedside RN assessment within 1 hour</li><li>Repeat vitals q4h × 24h</li><li>Notify Medical Director / on-call</li><li>Consider in-house labs (CBC, BMP, UA)</li><li>Treat-in-place evaluation before any transfer</li></ul></details>
+    </div>
+
+    <div class="resident" style="background:#FCE4E2;border-left:6px solid #C0392B">
+      <div class="resident-head">
+        <div>
+          <span class="badge" style="background:#C0392B">Red · 63/100</span>
+          <strong class="rid">R1369</strong>
+          <span class="muted">· 71F · A — Long-Term</span>
+        </div>
+        <span class='actual'>⚠ Actual event in 72h</span>
+      </div>
+      <div class="drivers"><strong>Top drivers:</strong> <span class="muted">ADL decline (7-day) · Abnormal lab values · Recent temperature</span></div>
+      <details><summary>Clinical pathway</summary><ul><li>Bedside RN assessment within 1 hour</li><li>Repeat vitals q4h × 24h</li><li>Notify Medical Director / on-call</li><li>Consider in-house labs (CBC, BMP, UA)</li><li>Treat-in-place evaluation before any transfer</li></ul></details>
+    </div>
+
+    <div class="resident" style="background:#FCE4E2;border-left:6px solid #C0392B">
+      <div class="resident-head">
+        <div>
+          <span class="badge" style="background:#C0392B">Red · 62/100</span>
+          <strong class="rid">R1137</strong>
+          <span class="muted">· 88M · C — Memory Care</span>
+        </div>
+        <span class='actual'>⚠ Actual event in 72h</span>
+      </div>
+      <div class="drivers"><strong>Top drivers:</strong> <span class="muted">ADL decline (7-day) · Blood-pressure volatility (72h) · Abnormal lab values</span></div>
+      <details><summary>Clinical pathway</summary><ul><li>Bedside RN assessment within 1 hour</li><li>Repeat vitals q4h × 24h</li><li>Notify Medical Director / on-call</li><li>Consider in-house labs (CBC, BMP, UA)</li><li>Treat-in-place evaluation before any transfer</li></ul></details>
+    </div>
+
+    <div class="resident" style="background:#FCE4E2;border-left:6px solid #C0392B">
+      <div class="resident-head">
+        <div>
+          <span class="badge" style="background:#C0392B">Red · 62/100</span>
+          <strong class="rid">R1134</strong>
+          <span class="muted">· 78M · B — Long-Term</span>
+        </div>
+        <span class='actual'>⚠ Actual event in 72h</span>
+      </div>
+      <div class="drivers"><strong>Top drivers:</strong> <span class="muted">Recent temperature · Blood-pressure volatility (72h) · Concerning notes keywords (24h)</span></div>
+      <details><summary>Clinical pathway</summary><ul><li>Bedside RN assessment within 1 hour</li><li>Repeat vitals q4h × 24h</li><li>Notify Medical Director / on-call</li><li>Consider in-house labs (CBC, BMP, UA)</li><li>Treat-in-place evaluation before any transfer</li></ul></details>
+    </div>
+
+    <div class="resident" style="background:#FCE4E2;border-left:6px solid #C0392B">
+      <div class="resident-head">
+        <div>
+          <span class="badge" style="background:#C0392B">Red · 62/100</span>
+          <strong class="rid">R1022</strong>
+          <span class="muted">· 82F · C — Memory Care</span>
+        </div>
+        <span class='actual'>⚠ Actual event in 72h</span>
+      </div>
+      <div class="drivers"><strong>Top drivers:</strong> <span class="muted">Days since last hospitalization · Blood-pressure volatility (72h) · Recent temperature</span></div>
+      <details><summary>Clinical pathway</summary><ul><li>Bedside RN assessment within 1 hour</li><li>Repeat vitals q4h × 24h</li><li>Notify Medical Director / on-call</li><li>Consider in-house labs (CBC, BMP, UA)</li><li>Treat-in-place evaluation before any transfer</li></ul></details>
+    </div>
+
+    <div class="resident" style="background:#FCE4E2;border-left:6px solid #C0392B">
+      <div class="resident-head">
+        <div>
+          <span class="badge" style="background:#C0392B">Red · 62/100</span>
+          <strong class="rid">R1046</strong>
+          <span class="muted">· 84F · C — Memory Care</span>
+        </div>
+        <span class='actual'>⚠ Actual event in 72h</span>
+      </div>
+      <div class="drivers"><strong>Top drivers:</strong> <span class="muted">Recent temperature · ADL decline (7-day) · Temperature volatility (72h)</span></div>
+      <details><summary>Clinical pathway</summary><ul><li>Bedside RN assessment within 1 hour</li><li>Repeat vitals q4h × 24h</li><li>Notify Medical Director / on-call</li><li>Consider in-house labs (CBC, BMP, UA)</li><li>Treat-in-place evaluation before any transfer</li></ul></details>
+    </div>
+
+    <div class="resident" style="background:#FCE4E2;border-left:6px solid #C0392B">
+      <div class="resident-head">
+        <div>
+          <span class="badge" style="background:#C0392B">Red · 62/100</span>
+          <strong class="rid">R1330</strong>
+          <span class="muted">· 97M · C — Memory Care</span>
+        </div>
+        <span class='actual'>⚠ Actual event in 72h</span>
+      </div>
+      <div class="drivers"><strong>Top drivers:</strong> <span class="muted">Heart-rate volatility (72h) · Advanced age · Blood-pressure volatility (72h)</span></div>
+      <details><summary>Clinical pathway</summary><ul><li>Bedside RN assessment within 1 hour</li><li>Repeat vitals q4h × 24h</li><li>Notify Medical Director / on-call</li><li>Consider in-house labs (CBC, BMP, UA)</li><li>Treat-in-place evaluation before any transfer</li></ul></details>
+    </div>
+
+    <div class="resident" style="background:#FCE4E2;border-left:6px solid #C0392B">
+      <div class="resident-head">
+        <div>
+          <span class="badge" style="background:#C0392B">Red · 62/100</span>
+          <strong class="rid">R1223</strong>
+          <span class="muted">· 82M · D — Skilled Rehab</span>
+        </div>
+        <span class='actual'>⚠ Actual event in 72h</span>
+      </div>
+      <div class="drivers"><strong>Top drivers:</strong> <span class="muted">ADL decline (7-day) · Recent systolic BP · Length of stay</span></div>
+      <details><summary>Clinical pathway</summary><ul><li>Bedside RN assessment within 1 hour</li><li>Repeat vitals q4h × 24h</li><li>Notify Medical Director / on-call</li><li>Consider in-house labs (CBC, BMP, UA)</li><li>Treat-in-place evaluation before any transfer</li></ul></details>
+    </div>
+
+    <div class="resident" style="background:#FCE4E2;border-left:6px solid #C0392B">
+      <div class="resident-head">
+        <div>
+          <span class="badge" style="background:#C0392B">Red · 61/100</span>
+          <strong class="rid">R1108</strong>
+          <span class="muted">· 88F · D — Skilled Rehab</span>
+        </div>
+        <span class='actual'>⚠ Actual event in 72h</span>
+      </div>
+      <div class="drivers"><strong>Top drivers:</strong> <span class="muted">O₂ saturation volatility (72h) · Blood-pressure volatility (72h) · Temperature volatility (72h)</span></div>
+      <details><summary>Clinical pathway</summary><ul><li>Bedside RN assessment within 1 hour</li><li>Repeat vitals q4h × 24h</li><li>Notify Medical Director / on-call</li><li>Consider in-house labs (CBC, BMP, UA)</li><li>Treat-in-place evaluation before any transfer</li></ul></details>
+    </div>
+
+    <div class="resident" style="background:#FCE4E2;border-left:6px solid #C0392B">
+      <div class="resident-head">
+        <div>
+          <span class="badge" style="background:#C0392B">Red · 61/100</span>
+          <strong class="rid">R1214</strong>
+          <span class="muted">· 69F · C — Memory Care</span>
+        </div>
+        <span class='actual'>⚠ Actual event in 72h</span>
+      </div>
+      <div class="drivers"><strong>Top drivers:</strong> <span class="muted">Temperature volatility (72h) · Blood-pressure volatility (72h) · Heart-rate volatility (72h)</span></div>
+      <details><summary>Clinical pathway</summary><ul><li>Bedside RN assessment within 1 hour</li><li>Repeat vitals q4h × 24h</li><li>Notify Medical Director / on-call</li><li>Consider in-house labs (CBC, BMP, UA)</li><li>Treat-in-place evaluation before any transfer</li></ul></details>
+    </div>
+
+    <div class="resident" style="background:#FCE4E2;border-left:6px solid #C0392B">
+      <div class="resident-head">
+        <div>
+          <span class="badge" style="background:#C0392B">Red · 61/100</span>
+          <strong class="rid">R1230</strong>
+          <span class="muted">· 70M · C — Memory Care</span>
+        </div>
+        <span class='actual'>⚠ Actual event in 72h</span>
+      </div>
+      <div class="drivers"><strong>Top drivers:</strong> <span class="muted">Recent systolic BP · Blood-pressure volatility (72h) · Days since last hospitalization</span></div>
+      <details><summary>Clinical pathway</summary><ul><li>Bedside RN assessment within 1 hour</li><li>Repeat vitals q4h × 24h</li><li>Notify Medical Director / on-call</li><li>Consider in-house labs (CBC, BMP, UA)</li><li>Treat-in-place evaluation before any transfer</li></ul></details>
+    </div>
+
+    <div class="resident" style="background:#FCE4E2;border-left:6px solid #C0392B">
+      <div class="resident-head">
+        <div>
+          <span class="badge" style="background:#C0392B">Red · 61/100</span>
+          <strong class="rid">R1189</strong>
+          <span class="muted">· 84F · A — Long-Term</span>
+        </div>
+        <span class='actual'>⚠ Actual event in 72h</span>
+      </div>
+      <div class="drivers"><strong>Top drivers:</strong> <span class="muted">Blood-pressure volatility (72h) · Temperature volatility (72h) · Heart-rate volatility (72h)</span></div>
+      <details><summary>Clinical pathway</summary><ul><li>Bedside RN assessment within 1 hour</li><li>Repeat vitals q4h × 24h</li><li>Notify Medical Director / on-call</li><li>Consider in-house labs (CBC, BMP, UA)</li><li>Treat-in-place evaluation before any transfer</li></ul></details>
+    </div>
+
+    <div class="resident" style="background:#FCE4E2;border-left:6px solid #C0392B">
+      <div class="resident-head">
+        <div>
+          <span class="badge" style="background:#C0392B">Red · 61/100</span>
+          <strong class="rid">R1232</strong>
+          <span class="muted">· 79F · D — Skilled Rehab</span>
+        </div>
+        <span class='actual'>⚠ Actual event in 72h</span>
+      </div>
+      <div class="drivers"><strong>Top drivers:</strong> <span class="muted">Recent temperature · Length of stay · Heart-rate volatility (72h)</span></div>
+      <details><summary>Clinical pathway</summary><ul><li>Bedside RN assessment within 1 hour</li><li>Repeat vitals q4h × 24h</li><li>Notify Medical Director / on-call</li><li>Consider in-house labs (CBC, BMP, UA)</li><li>Treat-in-place evaluation before any transfer</li></ul></details>
+    </div>
+
+    <div class="resident" style="background:#FCE4E2;border-left:6px solid #C0392B">
+      <div class="resident-head">
+        <div>
+          <span class="badge" style="background:#C0392B">Red · 60/100</span>
+          <strong class="rid">R1161</strong>
+          <span class="muted">· 89M · D — Skilled Rehab</span>
+        </div>
+        <span class='actual'>⚠ Actual event in 72h</span>
+      </div>
+      <div class="drivers"><strong>Top drivers:</strong> <span class="muted">Blood-pressure volatility (72h) · ADL decline (7-day) · Abnormal lab values</span></div>
+      <details><summary>Clinical pathway</summary><ul><li>Bedside RN assessment within 1 hour</li><li>Repeat vitals q4h × 24h</li><li>Notify Medical Director / on-call</li><li>Consider in-house labs (CBC, BMP, UA)</li><li>Treat-in-place evaluation before any transfer</li></ul></details>
+    </div>
+
+    <div class="resident" style="background:#FCE4E2;border-left:6px solid #C0392B">
+      <div class="resident-head">
+        <div>
+          <span class="badge" style="background:#C0392B">Red · 60/100</span>
+          <strong class="rid">R1393</strong>
+          <span class="muted">· 70F · B — Long-Term</span>
+        </div>
+        <span class='actual'>⚠ Actual event in 72h</span>
+      </div>
+      <div class="drivers"><strong>Top drivers:</strong> <span class="muted">Blood-pressure volatility (72h) · Recent O₂ saturation · Concerning notes keywords (24h)</span></div>
+      <details><summary>Clinical pathway</summary><ul><li>Bedside RN assessment within 1 hour</li><li>Repeat vitals q4h × 24h</li><li>Notify Medical Director / on-call</li><li>Consider in-house labs (CBC, BMP, UA)</li><li>Treat-in-place evaluation before any transfer</li></ul></details>
+    </div>
+
+    <div class="resident" style="background:#FCE4E2;border-left:6px solid #C0392B">
+      <div class="resident-head">
+        <div>
+          <span class="badge" style="background:#C0392B">Red · 60/100</span>
+          <strong class="rid">R1349</strong>
+          <span class="muted">· 85F · A — Long-Term</span>
+        </div>
+        <span class='actual'>⚠ Actual event in 72h</span>
+      </div>
+      <div class="drivers"><strong>Top drivers:</strong> <span class="muted">ADL decline (7-day) · Advanced age · Recent O₂ saturation</span></div>
+      <details><summary>Clinical pathway</summary><ul><li>Bedside RN assessment within 1 hour</li><li>Repeat vitals q4h × 24h</li><li>Notify Medical Director / on-call</li><li>Consider in-house labs (CBC, BMP, UA)</li><li>Treat-in-place evaluation before any transfer</li></ul></details>
+    </div>
+
+    <div class="resident" style="background:#FCE4E2;border-left:6px solid #C0392B">
+      <div class="resident-head">
+        <div>
+          <span class="badge" style="background:#C0392B">Red · 59/100</span>
+          <strong class="rid">R1040</strong>
+          <span class="muted">· 82M · D — Skilled Rehab</span>
+        </div>
+        <span class='actual'>⚠ Actual event in 72h</span>
+      </div>
+      <div class="drivers"><strong>Top drivers:</strong> <span class="muted">ADL decline (7-day) · Blood-pressure volatility (72h) · O₂ saturation volatility (72h)</span></div>
+      <details><summary>Clinical pathway</summary><ul><li>Bedside RN assessment within 1 hour</li><li>Repeat vitals q4h × 24h</li><li>Notify Medical Director / on-call</li><li>Consider in-house labs (CBC, BMP, UA)</li><li>Treat-in-place evaluation before any transfer</li></ul></details>
+    </div>
+
+    <div class="resident" style="background:#FCE4E2;border-left:6px solid #C0392B">
+      <div class="resident-head">
+        <div>
+          <span class="badge" style="background:#C0392B">Red · 59/100</span>
+          <strong class="rid">R1026</strong>
+          <span class="muted">· 90M · B — Long-Term</span>
+        </div>
+        <span class='actual'>⚠ Actual event in 72h</span>
+      </div>
+      <div class="drivers"><strong>Top drivers:</strong> <span class="muted">ADL decline (7-day) · Advanced age · Length of stay</span></div>
+      <details><summary>Clinical pathway</summary><ul><li>Bedside RN assessment within 1 hour</li><li>Repeat vitals q4h × 24h</li><li>Notify Medical Director / on-call</li><li>Consider in-house labs (CBC, BMP, UA)</li><li>Treat-in-place evaluation before any transfer</li></ul></details>
+    </div>
+
+    <div class="resident" style="background:#FCE4E2;border-left:6px solid #C0392B">
+      <div class="resident-head">
+        <div>
+          <span class="badge" style="background:#C0392B">Red · 59/100</span>
+          <strong class="rid">R1152</strong>
+          <span class="muted">· 90M · D — Skilled Rehab</span>
+        </div>
+        <span class='actual'>⚠ Actual event in 72h</span>
+      </div>
+      <div class="drivers"><strong>Top drivers:</strong> <span class="muted">Recent temperature · Blood-pressure volatility (72h) · Advanced age</span></div>
+      <details><summary>Clinical pathway</summary><ul><li>Bedside RN assessment within 1 hour</li><li>Repeat vitals q4h × 24h</li><li>Notify Medical Director / on-call</li><li>Consider in-house labs (CBC, BMP, UA)</li><li>Treat-in-place evaluation before any transfer</li></ul></details>
+    </div>
+
+    <div class="resident" style="background:#FCE4E2;border-left:6px solid #C0392B">
+      <div class="resident-head">
+        <div>
+          <span class="badge" style="background:#C0392B">Red · 59/100</span>
+          <strong class="rid">R1079</strong>
+          <span class="muted">· 90M · D — Skilled Rehab</span>
+        </div>
+        <span class='actual'>⚠ Actual event in 72h</span>
+      </div>
+      <div class="drivers"><strong>Top drivers:</strong> <span class="muted">Recent temperature · O₂ saturation volatility (72h) · ADL decline (7-day)</span></div>
+      <details><summary>Clinical pathway</summary><ul><li>Bedside RN assessment within 1 hour</li><li>Repeat vitals q4h × 24h</li><li>Notify Medical Director / on-call</li><li>Consider in-house labs (CBC, BMP, UA)</li><li>Treat-in-place evaluation before any transfer</li></ul></details>
+    </div>
+
+    <div class="resident" style="background:#FCE4E2;border-left:6px solid #C0392B">
+      <div class="resident-head">
+        <div>
+          <span class="badge" style="background:#C0392B">Red · 58/100</span>
+          <strong class="rid">R1244</strong>
+          <span class="muted">· 96M · C — Memory Care</span>
+        </div>
+        
+      </div>
+      <div class="drivers"><strong>Top drivers:</strong> <span class="muted">ADL decline (7-day) · Blood-pressure volatility (72h) · Advanced age</span></div>
+      <details><summary>Clinical pathway</summary><ul><li>Bedside RN assessment within 1 hour</li><li>Repeat vitals q4h × 24h</li><li>Notify Medical Director / on-call</li><li>Consider in-house labs (CBC, BMP, UA)</li><li>Treat-in-place evaluation before any transfer</li></ul></details>
+    </div>
+
+    <div class="resident" style="background:#FCE4E2;border-left:6px solid #C0392B">
+      <div class="resident-head">
+        <div>
+          <span class="badge" style="background:#C0392B">Red · 58/100</span>
+          <strong class="rid">R1361</strong>
+          <span class="muted">· 83M · C — Memory Care</span>
+        </div>
+        
+      </div>
+      <div class="drivers"><strong>Top drivers:</strong> <span class="muted">Days since last hospitalization · Blood-pressure volatility (72h) · Temperature volatility (72h)</span></div>
+      <details><summary>Clinical pathway</summary><ul><li>Bedside RN assessment within 1 hour</li><li>Repeat vitals q4h × 24h</li><li>Notify Medical Director / on-call</li><li>Consider in-house labs (CBC, BMP, UA)</li><li>Treat-in-place evaluation before any transfer</li></ul></details>
+    </div>
+
+    <div class="resident" style="background:#FCE4E2;border-left:6px solid #C0392B">
+      <div class="resident-head">
+        <div>
+          <span class="badge" style="background:#C0392B">Red · 58/100</span>
+          <strong class="rid">R1002</strong>
+          <span class="muted">· 85F · B — Long-Term</span>
+        </div>
+        <span class='actual'>⚠ Actual event in 72h</span>
+      </div>
+      <div class="drivers"><strong>Top drivers:</strong> <span class="muted">Temperature volatility (72h) · ADL decline (7-day) · Blood-pressure volatility (72h)</span></div>
+      <details><summary>Clinical pathway</summary><ul><li>Bedside RN assessment within 1 hour</li><li>Repeat vitals q4h × 24h</li><li>Notify Medical Director / on-call</li><li>Consider in-house labs (CBC, BMP, UA)</li><li>Treat-in-place evaluation before any transfer</li></ul></details>
+    </div>
+
+    <div class="resident" style="background:#FCE4E2;border-left:6px solid #C0392B">
+      <div class="resident-head">
+        <div>
+          <span class="badge" style="background:#C0392B">Red · 57/100</span>
+          <strong class="rid">R1363</strong>
+          <span class="muted">· 91F · D — Skilled Rehab</span>
+        </div>
+        <span class='actual'>⚠ Actual event in 72h</span>
+      </div>
+      <div class="drivers"><strong>Top drivers:</strong> <span class="muted">ADL decline (7-day) · Advanced age · Abnormal lab values</span></div>
+      <details><summary>Clinical pathway</summary><ul><li>Bedside RN assessment within 1 hour</li><li>Repeat vitals q4h × 24h</li><li>Notify Medical Director / on-call</li><li>Consider in-house labs (CBC, BMP, UA)</li><li>Treat-in-place evaluation before any transfer</li></ul></details>
+    </div>
+
+    <div class="resident" style="background:#FCE4E2;border-left:6px solid #C0392B">
+      <div class="resident-head">
+        <div>
+          <span class="badge" style="background:#C0392B">Red · 57/100</span>
+          <strong class="rid">R1050</strong>
+          <span class="muted">· 83M · D — Skilled Rehab</span>
+        </div>
+        <span class='actual'>⚠ Actual event in 72h</span>
+      </div>
+      <div class="drivers"><strong>Top drivers:</strong> <span class="muted">Heart-rate volatility (72h) · ADL decline (7-day) · Recent O₂ saturation</span></div>
+      <details><summary>Clinical pathway</summary><ul><li>Bedside RN assessment within 1 hour</li><li>Repeat vitals q4h × 24h</li><li>Notify Medical Director / on-call</li><li>Consider in-house labs (CBC, BMP, UA)</li><li>Treat-in-place evaluation before any transfer</li></ul></details>
+    </div>
+
+    <div class="resident" style="background:#FCE4E2;border-left:6px solid #C0392B">
+      <div class="resident-head">
+        <div>
+          <span class="badge" style="background:#C0392B">Red · 57/100</span>
+          <strong class="rid">R1327</strong>
+          <span class="muted">· 88F · C — Memory Care</span>
+        </div>
+        <span class='actual'>⚠ Actual event in 72h</span>
+      </div>
+      <div class="drivers"><strong>Top drivers:</strong> <span class="muted">ADL decline (7-day) · Temperature volatility (72h) · Recent temperature</span></div>
+      <details><summary>Clinical pathway</summary><ul><li>Bedside RN assessment within 1 hour</li><li>Repeat vitals q4h × 24h</li><li>Notify Medical Director / on-call</li><li>Consider in-house labs (CBC, BMP, UA)</li><li>Treat-in-place evaluation before any transfer</li></ul></details>
+    </div>
+
+    <div class="resident" style="background:#FCE4E2;border-left:6px solid #C0392B">
+      <div class="resident-head">
+        <div>
+          <span class="badge" style="background:#C0392B">Red · 56/100</span>
+          <strong class="rid">R1309</strong>
+          <span class="muted">· 77M · D — Skilled Rehab</span>
+        </div>
+        <span class='actual'>⚠ Actual event in 72h</span>
+      </div>
+      <div class="drivers"><strong>Top drivers:</strong> <span class="muted">Recent temperature · ADL decline (7-day) · Staffing inconsistency</span></div>
+      <details><summary>Clinical pathway</summary><ul><li>Bedside RN assessment within 1 hour</li><li>Repeat vitals q4h × 24h</li><li>Notify Medical Director / on-call</li><li>Consider in-house labs (CBC, BMP, UA)</li><li>Treat-in-place evaluation before any transfer</li></ul></details>
+    </div>
+
+    <div class="resident" style="background:#FCE4E2;border-left:6px solid #C0392B">
+      <div class="resident-head">
+        <div>
+          <span class="badge" style="background:#C0392B">Red · 56/100</span>
+          <strong class="rid">R1044</strong>
+          <span class="muted">· 82F · C — Memory Care</span>
+        </div>
+        <span class='actual'>⚠ Actual event in 72h</span>
+      </div>
+      <div class="drivers"><strong>Top drivers:</strong> <span class="muted">ADL decline (7-day) · O₂ saturation volatility (72h) · Blood-pressure volatility (72h)</span></div>
+      <details><summary>Clinical pathway</summary><ul><li>Bedside RN assessment within 1 hour</li><li>Repeat vitals q4h × 24h</li><li>Notify Medical Director / on-call</li><li>Consider in-house labs (CBC, BMP, UA)</li><li>Treat-in-place evaluation before any transfer</li></ul></details>
+    </div>
+
+    <div class="resident" style="background:#FCE4E2;border-left:6px solid #C0392B">
+      <div class="resident-head">
+        <div>
+          <span class="badge" style="background:#C0392B">Red · 55/100</span>
+          <strong class="rid">R1346</strong>
+          <span class="muted">· 96M · B — Long-Term</span>
+        </div>
+        <span class='actual'>⚠ Actual event in 72h</span>
+      </div>
+      <div class="drivers"><strong>Top drivers:</strong> <span class="muted">ADL decline (7-day) · Recent temperature · Advanced age</span></div>
+      <details><summary>Clinical pathway</summary><ul><li>Bedside RN assessment within 1 hour</li><li>Repeat vitals q4h × 24h</li><li>Notify Medical Director / on-call</li><li>Consider in-house labs (CBC, BMP, UA)</li><li>Treat-in-place evaluation before any transfer</li></ul></details>
+    </div>
+
+    <div class="resident" style="background:#FCE4E2;border-left:6px solid #C0392B">
+      <div class="resident-head">
+        <div>
+          <span class="badge" style="background:#C0392B">Red · 55/100</span>
+          <strong class="rid">R1000</strong>
+          <span class="muted">· 72F · A — Long-Term</span>
+        </div>
+        <span class='actual'>⚠ Actual event in 72h</span>
+      </div>
+      <div class="drivers"><strong>Top drivers:</strong> <span class="muted">Recent temperature · Blood-pressure volatility (72h) · Length of stay</span></div>
+      <details><summary>Clinical pathway</summary><ul><li>Bedside RN assessment within 1 hour</li><li>Repeat vitals q4h × 24h</li><li>Notify Medical Director / on-call</li><li>Consider in-house labs (CBC, BMP, UA)</li><li>Treat-in-place evaluation before any transfer</li></ul></details>
+    </div>
+
+    <div class="resident" style="background:#FCE4E2;border-left:6px solid #C0392B">
+      <div class="resident-head">
+        <div>
+          <span class="badge" style="background:#C0392B">Red · 54/100</span>
+          <strong class="rid">R1348</strong>
+          <span class="muted">· 91F · B — Long-Term</span>
+        </div>
+        
+      </div>
+      <div class="drivers"><strong>Top drivers:</strong> <span class="muted">Blood-pressure volatility (72h) · Advanced age · Days since last hospitalization</span></div>
+      <details><summary>Clinical pathway</summary><ul><li>Bedside RN assessment within 1 hour</li><li>Repeat vitals q4h × 24h</li><li>Notify Medical Director / on-call</li><li>Consider in-house labs (CBC, BMP, UA)</li><li>Treat-in-place evaluation before any transfer</li></ul></details>
+    </div>
+
+    <div class="resident" style="background:#FCE4E2;border-left:6px solid #C0392B">
+      <div class="resident-head">
+        <div>
+          <span class="badge" style="background:#C0392B">Red · 54/100</span>
+          <strong class="rid">R1345</strong>
+          <span class="muted">· 60M · C — Memory Care</span>
+        </div>
+        <span class='actual'>⚠ Actual event in 72h</span>
+      </div>
+      <div class="drivers"><strong>Top drivers:</strong> <span class="muted">Recent temperature · ADL decline (7-day) · Days since last hospitalization</span></div>
+      <details><summary>Clinical pathway</summary><ul><li>Bedside RN assessment within 1 hour</li><li>Repeat vitals q4h × 24h</li><li>Notify Medical Director / on-call</li><li>Consider in-house labs (CBC, BMP, UA)</li><li>Treat-in-place evaluation before any transfer</li></ul></details>
+    </div>
+
+    <div class="resident" style="background:#FCE4E2;border-left:6px solid #C0392B">
+      <div class="resident-head">
+        <div>
+          <span class="badge" style="background:#C0392B">Red · 54/100</span>
+          <strong class="rid">R1118</strong>
+          <span class="muted">· 97M · C — Memory Care</span>
+        </div>
+        
+      </div>
+      <div class="drivers"><strong>Top drivers:</strong> <span class="muted">ADL decline (7-day) · Recent temperature · Temperature volatility (72h)</span></div>
+      <details><summary>Clinical pathway</summary><ul><li>Bedside RN assessment within 1 hour</li><li>Repeat vitals q4h × 24h</li><li>Notify Medical Director / on-call</li><li>Consider in-house labs (CBC, BMP, UA)</li><li>Treat-in-place evaluation before any transfer</li></ul></details>
+    </div>
+
+    <div class="resident" style="background:#FCE4E2;border-left:6px solid #C0392B">
+      <div class="resident-head">
+        <div>
+          <span class="badge" style="background:#C0392B">Red · 54/100</span>
+          <strong class="rid">R1357</strong>
+          <span class="muted">· 77M · A — Long-Term</span>
+        </div>
+        <span class='actual'>⚠ Actual event in 72h</span>
+      </div>
+      <div class="drivers"><strong>Top drivers:</strong> <span class="muted">Recent temperature · Recent O₂ saturation · Heart-rate volatility (72h)</span></div>
+      <details><summary>Clinical pathway</summary><ul><li>Bedside RN assessment within 1 hour</li><li>Repeat vitals q4h × 24h</li><li>Notify Medical Director / on-call</li><li>Consider in-house labs (CBC, BMP, UA)</li><li>Treat-in-place evaluation before any transfer</li></ul></details>
+    </div>
+
+    <div class="resident" style="background:#FCE4E2;border-left:6px solid #C0392B">
+      <div class="resident-head">
+        <div>
+          <span class="badge" style="background:#C0392B">Red · 54/100</span>
+          <strong class="rid">R1088</strong>
+          <span class="muted">· 86M · C — Memory Care</span>
+        </div>
+        <span class='actual'>⚠ Actual event in 72h</span>
+      </div>
+      <div class="drivers"><strong>Top drivers:</strong> <span class="muted">Temperature volatility (72h) · Days since last hospitalization · Concerning notes keywords (24h)</span></div>
+      <details><summary>Clinical pathway</summary><ul><li>Bedside RN assessment within 1 hour</li><li>Repeat vitals q4h × 24h</li><li>Notify Medical Director / on-call</li><li>Consider in-house labs (CBC, BMP, UA)</li><li>Treat-in-place evaluation before any transfer</li></ul></details>
+    </div>
+
+    <div class="resident" style="background:#FCE4E2;border-left:6px solid #C0392B">
+      <div class="resident-head">
+        <div>
+          <span class="badge" style="background:#C0392B">Red · 54/100</span>
+          <strong class="rid">R1319</strong>
+          <span class="muted">· 92M · B — Long-Term</span>
+        </div>
+        
+      </div>
+      <div class="drivers"><strong>Top drivers:</strong> <span class="muted">Heart-rate volatility (72h) · Blood-pressure volatility (72h) · Advanced age</span></div>
+      <details><summary>Clinical pathway</summary><ul><li>Bedside RN assessment within 1 hour</li><li>Repeat vitals q4h × 24h</li><li>Notify Medical Director / on-call</li><li>Consider in-house labs (CBC, BMP, UA)</li><li>Treat-in-place evaluation before any transfer</li></ul></details>
+    </div>
+
+    <div class="resident" style="background:#FCE4E2;border-left:6px solid #C0392B">
+      <div class="resident-head">
+        <div>
+          <span class="badge" style="background:#C0392B">Red · 53/100</span>
+          <strong class="rid">R1397</strong>
+          <span class="muted">· 95M · C — Memory Care</span>
+        </div>
+        <span class='actual'>⚠ Actual event in 72h</span>
+      </div>
+      <div class="drivers"><strong>Top drivers:</strong> <span class="muted">Advanced age · Abnormal lab values · ADL decline (7-day)</span></div>
+      <details><summary>Clinical pathway</summary><ul><li>Bedside RN assessment within 1 hour</li><li>Repeat vitals q4h × 24h</li><li>Notify Medical Director / on-call</li><li>Consider in-house labs (CBC, BMP, UA)</li><li>Treat-in-place evaluation before any transfer</li></ul></details>
+    </div>
+
+    <div class="resident" style="background:#FCE4E2;border-left:6px solid #C0392B">
+      <div class="resident-head">
+        <div>
+          <span class="badge" style="background:#C0392B">Red · 53/100</span>
+          <strong class="rid">R1142</strong>
+          <span class="muted">· 92F · A — Long-Term</span>
+        </div>
+        
+      </div>
+      <div class="drivers"><strong>Top drivers:</strong> <span class="muted">Blood-pressure volatility (72h) · Temperature volatility (72h) · Advanced age</span></div>
+      <details><summary>Clinical pathway</summary><ul><li>Bedside RN assessment within 1 hour</li><li>Repeat vitals q4h × 24h</li><li>Notify Medical Director / on-call</li><li>Consider in-house labs (CBC, BMP, UA)</li><li>Treat-in-place evaluation before any transfer</li></ul></details>
+    </div>
+
+    <div class="resident" style="background:#FCE4E2;border-left:6px solid #C0392B">
+      <div class="resident-head">
+        <div>
+          <span class="badge" style="background:#C0392B">Red · 53/100</span>
+          <strong class="rid">R1075</strong>
+          <span class="muted">· 88F · B — Long-Term</span>
+        </div>
+        <span class='actual'>⚠ Actual event in 72h</span>
+      </div>
+      <div class="drivers"><strong>Top drivers:</strong> <span class="muted">Blood-pressure volatility (72h) · O₂ saturation volatility (72h) · Advanced age</span></div>
+      <details><summary>Clinical pathway</summary><ul><li>Bedside RN assessment within 1 hour</li><li>Repeat vitals q4h × 24h</li><li>Notify Medical Director / on-call</li><li>Consider in-house labs (CBC, BMP, UA)</li><li>Treat-in-place evaluation before any transfer</li></ul></details>
+    </div>
+
+    <div class="resident" style="background:#FCE4E2;border-left:6px solid #C0392B">
+      <div class="resident-head">
+        <div>
+          <span class="badge" style="background:#C0392B">Red · 53/100</span>
+          <strong class="rid">R1078</strong>
+          <span class="muted">· 84M · B — Long-Term</span>
+        </div>
+        
+      </div>
+      <div class="drivers"><strong>Top drivers:</strong> <span class="muted">Temperature volatility (72h) · Blood-pressure volatility (72h) · Days since last hospitalization</span></div>
+      <details><summary>Clinical pathway</summary><ul><li>Bedside RN assessment within 1 hour</li><li>Repeat vitals q4h × 24h</li><li>Notify Medical Director / on-call</li><li>Consider in-house labs (CBC, BMP, UA)</li><li>Treat-in-place evaluation before any transfer</li></ul></details>
+    </div>
+
+    <div class="resident" style="background:#FCE4E2;border-left:6px solid #C0392B">
+      <div class="resident-head">
+        <div>
+          <span class="badge" style="background:#C0392B">Red · 53/100</span>
+          <strong class="rid">R1245</strong>
+          <span class="muted">· 74F · C — Memory Care</span>
+        </div>
+        
+      </div>
+      <div class="drivers"><strong>Top drivers:</strong> <span class="muted">Blood-pressure volatility (72h) · ADL decline (7-day) · Heart-rate volatility (72h)</span></div>
+      <details><summary>Clinical pathway</summary><ul><li>Bedside RN assessment within 1 hour</li><li>Repeat vitals q4h × 24h</li><li>Notify Medical Director / on-call</li><li>Consider in-house labs (CBC, BMP, UA)</li><li>Treat-in-place evaluation before any transfer</li></ul></details>
+    </div>
+
+    <div class="resident" style="background:#FCE4E2;border-left:6px solid #C0392B">
+      <div class="resident-head">
+        <div>
+          <span class="badge" style="background:#C0392B">Red · 53/100</span>
+          <strong class="rid">R1329</strong>
+          <span class="muted">· 77M · B — Long-Term</span>
+        </div>
+        
+      </div>
+      <div class="drivers"><strong>Top drivers:</strong> <span class="muted">Blood-pressure volatility (72h) · Heart-rate volatility (72h) · ADL decline (7-day)</span></div>
+      <details><summary>Clinical pathway</summary><ul><li>Bedside RN assessment within 1 hour</li><li>Repeat vitals q4h × 24h</li><li>Notify Medical Director / on-call</li><li>Consider in-house labs (CBC, BMP, UA)</li><li>Treat-in-place evaluation before any transfer</li></ul></details>
+    </div>
+
+    <div class="resident" style="background:#FCE4E2;border-left:6px solid #C0392B">
+      <div class="resident-head">
+        <div>
+          <span class="badge" style="background:#C0392B">Red · 53/100</span>
+          <strong class="rid">R1066</strong>
+          <span class="muted">· 82F · B — Long-Term</span>
+        </div>
+        <span class='actual'>⚠ Actual event in 72h</span>
+      </div>
+      <div class="drivers"><strong>Top drivers:</strong> <span class="muted">Recent systolic BP · ADL decline (7-day) · Abnormal lab values</span></div>
+      <details><summary>Clinical pathway</summary><ul><li>Bedside RN assessment within 1 hour</li><li>Repeat vitals q4h × 24h</li><li>Notify Medical Director / on-call</li><li>Consider in-house labs (CBC, BMP, UA)</li><li>Treat-in-place evaluation before any transfer</li></ul></details>
+    </div>
+
+    <div class="resident" style="background:#FCEFE0;border-left:6px solid #E67E22">
+      <div class="resident-head">
+        <div>
+          <span class="badge" style="background:#E67E22">Yellow · 52/100</span>
+          <strong class="rid">R1136</strong>
+          <span class="muted">· 102F · C — Memory Care</span>
+        </div>
+        <span class='actual'>⚠ Actual event in 72h</span>
+      </div>
+      <div class="drivers"><strong>Top drivers:</strong> <span class="muted">Days since last hospitalization · Advanced age · Blood-pressure volatility (72h)</span></div>
+      <details><summary>Clinical pathway</summary><ul><li>RN check-in within shift</li><li>Vital re-check in 6–8 hours</li><li>Flag to next shift in handoff</li><li>Watch for new NLP keyword triggers</li></ul></details>
+    </div>
+
+    <div class="resident" style="background:#FCEFE0;border-left:6px solid #E67E22">
+      <div class="resident-head">
+        <div>
+          <span class="badge" style="background:#E67E22">Yellow · 52/100</span>
+          <strong class="rid">R1390</strong>
+          <span class="muted">· 86M · B — Long-Term</span>
+        </div>
+        <span class='actual'>⚠ Actual event in 72h</span>
+      </div>
+      <div class="drivers"><strong>Top drivers:</strong> <span class="muted">Recent temperature · Length of stay · Heart-rate volatility (72h)</span></div>
+      <details><summary>Clinical pathway</summary><ul><li>RN check-in within shift</li><li>Vital re-check in 6–8 hours</li><li>Flag to next shift in handoff</li><li>Watch for new NLP keyword triggers</li></ul></details>
+    </div>
+
+    <div class="resident" style="background:#FCEFE0;border-left:6px solid #E67E22">
+      <div class="resident-head">
+        <div>
+          <span class="badge" style="background:#E67E22">Yellow · 52/100</span>
+          <strong class="rid">R1139</strong>
+          <span class="muted">· 86F · C — Memory Care</span>
+        </div>
+        
+      </div>
+      <div class="drivers"><strong>Top drivers:</strong> <span class="muted">Blood-pressure volatility (72h) · O₂ saturation volatility (72h) · Temperature volatility (72h)</span></div>
+      <details><summary>Clinical pathway</summary><ul><li>RN check-in within shift</li><li>Vital re-check in 6–8 hours</li><li>Flag to next shift in handoff</li><li>Watch for new NLP keyword triggers</li></ul></details>
+    </div>
+
+    <div class="resident" style="background:#FCEFE0;border-left:6px solid #E67E22">
+      <div class="resident-head">
+        <div>
+          <span class="badge" style="background:#E67E22">Yellow · 52/100</span>
+          <strong class="rid">R1370</strong>
+          <span class="muted">· 75F · C — Memory Care</span>
+        </div>
+        <span class='actual'>⚠ Actual event in 72h</span>
+      </div>
+      <div class="drivers"><strong>Top drivers:</strong> <span class="muted">Recent systolic BP · Heart-rate volatility (72h) · O₂ saturation volatility (72h)</span></div>
+      <details><summary>Clinical pathway</summary><ul><li>RN check-in within shift</li><li>Vital re-check in 6–8 hours</li><li>Flag to next shift in handoff</li><li>Watch for new NLP keyword triggers</li></ul></details>
+    </div>
+
+    <div class="resident" style="background:#FCEFE0;border-left:6px solid #E67E22">
+      <div class="resident-head">
+        <div>
+          <span class="badge" style="background:#E67E22">Yellow · 52/100</span>
+          <strong class="rid">R1362</strong>
+          <span class="muted">· 92F · A — Long-Term</span>
+        </div>
+        
+      </div>
+      <div class="drivers"><strong>Top drivers:</strong> <span class="muted">Blood-pressure volatility (72h) · Length of stay · Advanced age</span></div>
+      <details><summary>Clinical pathway</summary><ul><li>RN check-in within shift</li><li>Vital re-check in 6–8 hours</li><li>Flag to next shift in handoff</li><li>Watch for new NLP keyword triggers</li></ul></details>
+    </div>
+
+    <div class="resident" style="background:#FCEFE0;border-left:6px solid #E67E22">
+      <div class="resident-head">
+        <div>
+          <span class="badge" style="background:#E67E22">Yellow · 52/100</span>
+          <strong class="rid">R1322</strong>
+          <span class="muted">· 98M · D — Skilled Rehab</span>
+        </div>
+        
+      </div>
+      <div class="drivers"><strong>Top drivers:</strong> <span class="muted">Length of stay · ADL decline (7-day) · Recent temperature</span></div>
+      <details><summary>Clinical pathway</summary><ul><li>RN check-in within shift</li><li>Vital re-check in 6–8 hours</li><li>Flag to next shift in handoff</li><li>Watch for new NLP keyword triggers</li></ul></details>
+    </div>
+
+    <div class="resident" style="background:#FCEFE0;border-left:6px solid #E67E22">
+      <div class="resident-head">
+        <div>
+          <span class="badge" style="background:#E67E22">Yellow · 52/100</span>
+          <strong class="rid">R1054</strong>
+          <span class="muted">· 81M · D — Skilled Rehab</span>
+        </div>
+        
+      </div>
+      <div class="drivers"><strong>Top drivers:</strong> <span class="muted">Blood-pressure volatility (72h) · Recent temperature · Recent O₂ saturation</span></div>
+      <details><summary>Clinical pathway</summary><ul><li>RN check-in within shift</li><li>Vital re-check in 6–8 hours</li><li>Flag to next shift in handoff</li><li>Watch for new NLP keyword triggers</li></ul></details>
+    </div>
+
+    <div class="resident" style="background:#FCEFE0;border-left:6px solid #E67E22">
+      <div class="resident-head">
+        <div>
+          <span class="badge" style="background:#E67E22">Yellow · 52/100</span>
+          <strong class="rid">R1301</strong>
+          <span class="muted">· 88F · A — Long-Term</span>
+        </div>
+        <span class='actual'>⚠ Actual event in 72h</span>
+      </div>
+      <div class="drivers"><strong>Top drivers:</strong> <span class="muted">Recent systolic BP · Advanced age · Concerning notes keywords (24h)</span></div>
+      <details><summary>Clinical pathway</summary><ul><li>RN check-in within shift</li><li>Vital re-check in 6–8 hours</li><li>Flag to next shift in handoff</li><li>Watch for new NLP keyword triggers</li></ul></details>
+    </div>
+
+    <div class="resident" style="background:#FCEFE0;border-left:6px solid #E67E22">
+      <div class="resident-head">
+        <div>
+          <span class="badge" style="background:#E67E22">Yellow · 52/100</span>
+          <strong class="rid">R1280</strong>
+          <span class="muted">· 79F · D — Skilled Rehab</span>
+        </div>
+        <span class='actual'>⚠ Actual event in 72h</span>
+      </div>
+      <div class="drivers"><strong>Top drivers:</strong> <span class="muted">Heart-rate volatility (72h) · Recent systolic BP · O₂ saturation volatility (72h)</span></div>
+      <details><summary>Clinical pathway</summary><ul><li>RN check-in within shift</li><li>Vital re-check in 6–8 hours</li><li>Flag to next shift in handoff</li><li>Watch for new NLP keyword triggers</li></ul></details>
+    </div>
+
+    <div class="resident" style="background:#FCEFE0;border-left:6px solid #E67E22">
+      <div class="resident-head">
+        <div>
+          <span class="badge" style="background:#E67E22">Yellow · 52/100</span>
+          <strong class="rid">R1197</strong>
+          <span class="muted">· 71F · B — Long-Term</span>
+        </div>
+        <span class='actual'>⚠ Actual event in 72h</span>
+      </div>
+      <div class="drivers"><strong>Top drivers:</strong> <span class="muted">Recent systolic BP · Recent temperature</span></div>
+      <details><summary>Clinical pathway</summary><ul><li>RN check-in within shift</li><li>Vital re-check in 6–8 hours</li><li>Flag to next shift in handoff</li><li>Watch for new NLP keyword triggers</li></ul></details>
+    </div>
+
+    <div class="resident" style="background:#FCEFE0;border-left:6px solid #E67E22">
+      <div class="resident-head">
+        <div>
+          <span class="badge" style="background:#E67E22">Yellow · 52/100</span>
+          <strong class="rid">R1203</strong>
+          <span class="muted">· 83F · C — Memory Care</span>
+        </div>
+        
+      </div>
+      <div class="drivers"><strong>Top drivers:</strong> <span class="muted">ADL decline (7-day) · O₂ saturation volatility (72h) · Heart-rate volatility (72h)</span></div>
+      <details><summary>Clinical pathway</summary><ul><li>RN check-in within shift</li><li>Vital re-check in 6–8 hours</li><li>Flag to next shift in handoff</li><li>Watch for new NLP keyword triggers</li></ul></details>
+    </div>
+
+    <div class="resident" style="background:#FCEFE0;border-left:6px solid #E67E22">
+      <div class="resident-head">
+        <div>
+          <span class="badge" style="background:#E67E22">Yellow · 51/100</span>
+          <strong class="rid">R1057</strong>
+          <span class="muted">· 91F · D — Skilled Rehab</span>
+        </div>
+        
+      </div>
+      <div class="drivers"><strong>Top drivers:</strong> <span class="muted">Blood-pressure volatility (72h) · ADL decline (7-day) · Length of stay</span></div>
+      <details><summary>Clinical pathway</summary><ul><li>RN check-in within shift</li><li>Vital re-check in 6–8 hours</li><li>Flag to next shift in handoff</li><li>Watch for new NLP keyword triggers</li></ul></details>
+    </div>
+
+    <div class="resident" style="background:#FCEFE0;border-left:6px solid #E67E22">
+      <div class="resident-head">
+        <div>
+          <span class="badge" style="background:#E67E22">Yellow · 51/100</span>
+          <strong class="rid">R1061</strong>
+          <span class="muted">· 81M · A — Long-Term</span>
+        </div>
+        <span class='actual'>⚠ Actual event in 72h</span>
+      </div>
+      <div class="drivers"><strong>Top drivers:</strong> <span class="muted">Abnormal lab values · Staffing inconsistency · Recent temperature</span></div>
+      <details><summary>Clinical pathway</summary><ul><li>RN check-in within shift</li><li>Vital re-check in 6–8 hours</li><li>Flag to next shift in handoff</li><li>Watch for new NLP keyword triggers</li></ul></details>
+    </div>
+
+    <div class="resident" style="background:#FCEFE0;border-left:6px solid #E67E22">
+      <div class="resident-head">
+        <div>
+          <span class="badge" style="background:#E67E22">Yellow · 51/100</span>
+          <strong class="rid">R1131</strong>
+          <span class="muted">· 83F · A — Long-Term</span>
+        </div>
+        <span class='actual'>⚠ Actual event in 72h</span>
+      </div>
+      <div class="drivers"><strong>Top drivers:</strong> <span class="muted">ADL decline (7-day) · Blood-pressure volatility (72h) · Length of stay</span></div>
+      <details><summary>Clinical pathway</summary><ul><li>RN check-in within shift</li><li>Vital re-check in 6–8 hours</li><li>Flag to next shift in handoff</li><li>Watch for new NLP keyword triggers</li></ul></details>
+    </div>
+
+    <div class="resident" style="background:#FCEFE0;border-left:6px solid #E67E22">
+      <div class="resident-head">
+        <div>
+          <span class="badge" style="background:#E67E22">Yellow · 51/100</span>
+          <strong class="rid">R1092</strong>
+          <span class="muted">· 86F · D — Skilled Rehab</span>
+        </div>
+        <span class='actual'>⚠ Actual event in 72h</span>
+      </div>
+      <div class="drivers"><strong>Top drivers:</strong> <span class="muted">Recent temperature · Advanced age · Recent systolic BP</span></div>
+      <details><summary>Clinical pathway</summary><ul><li>RN check-in within shift</li><li>Vital re-check in 6–8 hours</li><li>Flag to next shift in handoff</li><li>Watch for new NLP keyword triggers</li></ul></details>
+    </div>
+
+    <div class="resident" style="background:#FCEFE0;border-left:6px solid #E67E22">
+      <div class="resident-head">
+        <div>
+          <span class="badge" style="background:#E67E22">Yellow · 51/100</span>
+          <strong class="rid">R1194</strong>
+          <span class="muted">· 89F · B — Long-Term</span>
+        </div>
+        <span class='actual'>⚠ Actual event in 72h</span>
+      </div>
+      <div class="drivers"><strong>Top drivers:</strong> <span class="muted">Blood-pressure volatility (72h) · O₂ saturation volatility (72h) · Days since last hospitalization</span></div>
+      <details><summary>Clinical pathway</summary><ul><li>RN check-in within shift</li><li>Vital re-check in 6–8 hours</li><li>Flag to next shift in handoff</li><li>Watch for new NLP keyword triggers</li></ul></details>
+    </div>
+
+    <div class="resident" style="background:#FCEFE0;border-left:6px solid #E67E22">
+      <div class="resident-head">
+        <div>
+          <span class="badge" style="background:#E67E22">Yellow · 51/100</span>
+          <strong class="rid">R1021</strong>
+          <span class="muted">· 102M · B — Long-Term</span>
+        </div>
+        <span class='actual'>⚠ Actual event in 72h</span>
+      </div>
+      <div class="drivers"><strong>Top drivers:</strong> <span class="muted">ADL decline (7-day) · Advanced age · Recent temperature</span></div>
+      <details><summary>Clinical pathway</summary><ul><li>RN check-in within shift</li><li>Vital re-check in 6–8 hours</li><li>Flag to next shift in handoff</li><li>Watch for new NLP keyword triggers</li></ul></details>
+    </div>
+
+    <div class="resident" style="background:#FCEFE0;border-left:6px solid #E67E22">
+      <div class="resident-head">
+        <div>
+          <span class="badge" style="background:#E67E22">Yellow · 51/100</span>
+          <strong class="rid">R1146</strong>
+          <span class="muted">· 94M · C — Memory Care</span>
+        </div>
+        
+      </div>
+      <div class="drivers"><strong>Top drivers:</strong> <span class="muted">Days since last hospitalization · ADL decline (7-day) · Blood-pressure volatility (72h)</span></div>
+      <details><summary>Clinical pathway</summary><ul><li>RN check-in within shift</li><li>Vital re-check in 6–8 hours</li><li>Flag to next shift in handoff</li><li>Watch for new NLP keyword triggers</li></ul></details>
+    </div>
+
+    <div class="resident" style="background:#FCEFE0;border-left:6px solid #E67E22">
+      <div class="resident-head">
+        <div>
+          <span class="badge" style="background:#E67E22">Yellow · 50/100</span>
+          <strong class="rid">R1366</strong>
+          <span class="muted">· 83M · D — Skilled Rehab</span>
+        </div>
+        
+      </div>
+      <div class="drivers"><strong>Top drivers:</strong> <span class="muted">Blood-pressure volatility (72h) · ADL decline (7-day) · Heart-rate volatility (72h)</span></div>
+      <details><summary>Clinical pathway</summary><ul><li>RN check-in within shift</li><li>Vital re-check in 6–8 hours</li><li>Flag to next shift in handoff</li><li>Watch for new NLP keyword triggers</li></ul></details>
+    </div>
+
+    <div class="resident" style="background:#FCEFE0;border-left:6px solid #E67E22">
+      <div class="resident-head">
+        <div>
+          <span class="badge" style="background:#E67E22">Yellow · 50/100</span>
+          <strong class="rid">R1036</strong>
+          <span class="muted">· 93M · D — Skilled Rehab</span>
+        </div>
+        <span class='actual'>⚠ Actual event in 72h</span>
+      </div>
+      <div class="drivers"><strong>Top drivers:</strong> <span class="muted">Temperature volatility (72h) · Advanced age · Days since last hospitalization</span></div>
+      <details><summary>Clinical pathway</summary><ul><li>RN check-in within shift</li><li>Vital re-check in 6–8 hours</li><li>Flag to next shift in handoff</li><li>Watch for new NLP keyword triggers</li></ul></details>
+    </div>
+
+    <div class="resident" style="background:#FCEFE0;border-left:6px solid #E67E22">
+      <div class="resident-head">
+        <div>
+          <span class="badge" style="background:#E67E22">Yellow · 50/100</span>
+          <strong class="rid">R1246</strong>
+          <span class="muted">· 73F · B — Long-Term</span>
+        </div>
+        <span class='actual'>⚠ Actual event in 72h</span>
+      </div>
+      <div class="drivers"><strong>Top drivers:</strong> <span class="muted">Days since last hospitalization · Recent systolic BP · Abnormal lab values</span></div>
+      <details><summary>Clinical pathway</summary><ul><li>RN check-in within shift</li><li>Vital re-check in 6–8 hours</li><li>Flag to next shift in handoff</li><li>Watch for new NLP keyword triggers</li></ul></details>
+    </div>
+
+    <div class="resident" style="background:#FCEFE0;border-left:6px solid #E67E22">
+      <div class="resident-head">
+        <div>
+          <span class="badge" style="background:#E67E22">Yellow · 50/100</span>
+          <strong class="rid">R1364</strong>
+          <span class="muted">· 74F · A — Long-Term</span>
+        </div>
+        <span class='actual'>⚠ Actual event in 72h</span>
+      </div>
+      <div class="drivers"><strong>Top drivers:</strong> <span class="muted">Length of stay · Heart-rate volatility (72h) · Recent temperature</span></div>
+      <details><summary>Clinical pathway</summary><ul><li>RN check-in within shift</li><li>Vital re-check in 6–8 hours</li><li>Flag to next shift in handoff</li><li>Watch for new NLP keyword triggers</li></ul></details>
+    </div>
+
+    <div class="resident" style="background:#FCEFE0;border-left:6px solid #E67E22">
+      <div class="resident-head">
+        <div>
+          <span class="badge" style="background:#E67E22">Yellow · 50/100</span>
+          <strong class="rid">R1254</strong>
+          <span class="muted">· 81M · C — Memory Care</span>
+        </div>
+        <span class='actual'>⚠ Actual event in 72h</span>
+      </div>
+      <div class="drivers"><strong>Top drivers:</strong> <span class="muted">ADL decline (7-day) · O₂ saturation volatility (72h) · Temperature volatility (72h)</span></div>
+      <details><summary>Clinical pathway</summary><ul><li>RN check-in within shift</li><li>Vital re-check in 6–8 hours</li><li>Flag to next shift in handoff</li><li>Watch for new NLP keyword triggers</li></ul></details>
+    </div>
+
+    <div class="resident" style="background:#FCEFE0;border-left:6px solid #E67E22">
+      <div class="resident-head">
+        <div>
+          <span class="badge" style="background:#E67E22">Yellow · 49/100</span>
+          <strong class="rid">R1359</strong>
+          <span class="muted">· 81F · D — Skilled Rehab</span>
+        </div>
+        <span class='actual'>⚠ Actual event in 72h</span>
+      </div>
+      <div class="drivers"><strong>Top drivers:</strong> <span class="muted">Length of stay · O₂ saturation volatility (72h) · Blood-pressure volatility (72h)</span></div>
+      <details><summary>Clinical pathway</summary><ul><li>RN check-in within shift</li><li>Vital re-check in 6–8 hours</li><li>Flag to next shift in handoff</li><li>Watch for new NLP keyword triggers</li></ul></details>
+    </div>
+
+    <div class="resident" style="background:#FCEFE0;border-left:6px solid #E67E22">
+      <div class="resident-head">
+        <div>
+          <span class="badge" style="background:#E67E22">Yellow · 49/100</span>
+          <strong class="rid">R1060</strong>
+          <span class="muted">· 69F · D — Skilled Rehab</span>
+        </div>
+        <span class='actual'>⚠ Actual event in 72h</span>
+      </div>
+      <div class="drivers"><strong>Top drivers:</strong> <span class="muted">O₂ saturation volatility (72h) · Heart-rate volatility (72h) · Temperature volatility (72h)</span></div>
+      <details><summary>Clinical pathway</summary><ul><li>RN check-in within shift</li><li>Vital re-check in 6–8 hours</li><li>Flag to next shift in handoff</li><li>Watch for new NLP keyword triggers</li></ul></details>
+    </div>
+
+    <div class="resident" style="background:#FCEFE0;border-left:6px solid #E67E22">
+      <div class="resident-head">
+        <div>
+          <span class="badge" style="background:#E67E22">Yellow · 49/100</span>
+          <strong class="rid">R1268</strong>
+          <span class="muted">· 94M · D — Skilled Rehab</span>
+        </div>
+        
+      </div>
+      <div class="drivers"><strong>Top drivers:</strong> <span class="muted">ADL decline (7-day) · Recent systolic BP · Advanced age</span></div>
+      <details><summary>Clinical pathway</summary><ul><li>RN check-in within shift</li><li>Vital re-check in 6–8 hours</li><li>Flag to next shift in handoff</li><li>Watch for new NLP keyword triggers</li></ul></details>
+    </div>
+
+    <div class="resident" style="background:#FCEFE0;border-left:6px solid #E67E22">
+      <div class="resident-head">
+        <div>
+          <span class="badge" style="background:#E67E22">Yellow · 49/100</span>
+          <strong class="rid">R1099</strong>
+          <span class="muted">· 93F · C — Memory Care</span>
+        </div>
+        
+      </div>
+      <div class="drivers"><strong>Top drivers:</strong> <span class="muted">ADL decline (7-day) · Recent temperature · Advanced age</span></div>
+      <details><summary>Clinical pathway</summary><ul><li>RN check-in within shift</li><li>Vital re-check in 6–8 hours</li><li>Flag to next shift in handoff</li><li>Watch for new NLP keyword triggers</li></ul></details>
+    </div>
+
+    <div class="resident" style="background:#FCEFE0;border-left:6px solid #E67E22">
+      <div class="resident-head">
+        <div>
+          <span class="badge" style="background:#E67E22">Yellow · 49/100</span>
+          <strong class="rid">R1226</strong>
+          <span class="muted">· 93F · B — Long-Term</span>
+        </div>
+        
+      </div>
+      <div class="drivers"><strong>Top drivers:</strong> <span class="muted">Blood-pressure volatility (72h) · Advanced age · ADL decline (7-day)</span></div>
+      <details><summary>Clinical pathway</summary><ul><li>RN check-in within shift</li><li>Vital re-check in 6–8 hours</li><li>Flag to next shift in handoff</li><li>Watch for new NLP keyword triggers</li></ul></details>
+    </div>
+
+    <div class="resident" style="background:#FCEFE0;border-left:6px solid #E67E22">
+      <div class="resident-head">
+        <div>
+          <span class="badge" style="background:#E67E22">Yellow · 49/100</span>
+          <strong class="rid">R1221</strong>
+          <span class="muted">· 87F · D — Skilled Rehab</span>
+        </div>
+        <span class='actual'>⚠ Actual event in 72h</span>
+      </div>
+      <div class="drivers"><strong>Top drivers:</strong> <span class="muted">O₂ saturation volatility (72h) · Recent systolic BP · Advanced age</span></div>
+      <details><summary>Clinical pathway</summary><ul><li>RN check-in within shift</li><li>Vital re-check in 6–8 hours</li><li>Flag to next shift in handoff</li><li>Watch for new NLP keyword triggers</li></ul></details>
+    </div>
+
+    <div class="resident" style="background:#FCEFE0;border-left:6px solid #E67E22">
+      <div class="resident-head">
+        <div>
+          <span class="badge" style="background:#E67E22">Yellow · 48/100</span>
+          <strong class="rid">R1250</strong>
+          <span class="muted">· 80F · B — Long-Term</span>
+        </div>
+        <span class='actual'>⚠ Actual event in 72h</span>
+      </div>
+      <div class="drivers"><strong>Top drivers:</strong> <span class="muted">Temperature volatility (72h) · Heart-rate volatility (72h) · ADL decline (7-day)</span></div>
+      <details><summary>Clinical pathway</summary><ul><li>RN check-in within shift</li><li>Vital re-check in 6–8 hours</li><li>Flag to next shift in handoff</li><li>Watch for new NLP keyword triggers</li></ul></details>
+    </div>
+
+    <div class="resident" style="background:#FCEFE0;border-left:6px solid #E67E22">
+      <div class="resident-head">
+        <div>
+          <span class="badge" style="background:#E67E22">Yellow · 48/100</span>
+          <strong class="rid">R1112</strong>
+          <span class="muted">· 84F · D — Skilled Rehab</span>
+        </div>
+        
+      </div>
+      <div class="drivers"><strong>Top drivers:</strong> <span class="muted">Recent temperature · ADL decline (7-day) · Heart-rate volatility (72h)</span></div>
+      <details><summary>Clinical pathway</summary><ul><li>RN check-in within shift</li><li>Vital re-check in 6–8 hours</li><li>Flag to next shift in handoff</li><li>Watch for new NLP keyword triggers</li></ul></details>
+    </div>
+
+    <div class="resident" style="background:#FCEFE0;border-left:6px solid #E67E22">
+      <div class="resident-head">
+        <div>
+          <span class="badge" style="background:#E67E22">Yellow · 48/100</span>
+          <strong class="rid">R1271</strong>
+          <span class="muted">· 72F · C — Memory Care</span>
+        </div>
+        
+      </div>
+      <div class="drivers"><strong>Top drivers:</strong> <span class="muted">Recent systolic BP · Temperature volatility (72h) · ADL decline (7-day)</span></div>
+      <details><summary>Clinical pathway</summary><ul><li>RN check-in within shift</li><li>Vital re-check in 6–8 hours</li><li>Flag to next shift in handoff</li><li>Watch for new NLP keyword triggers</li></ul></details>
+    </div>
+
+    <div class="resident" style="background:#FCEFE0;border-left:6px solid #E67E22">
+      <div class="resident-head">
+        <div>
+          <span class="badge" style="background:#E67E22">Yellow · 48/100</span>
+          <strong class="rid">R1338</strong>
+          <span class="muted">· 91F · C — Memory Care</span>
+        </div>
+        
+      </div>
+      <div class="drivers"><strong>Top drivers:</strong> <span class="muted">Recent temperature · Recent systolic BP · Days since last hospitalization</span></div>
+      <details><summary>Clinical pathway</summary><ul><li>RN check-in within shift</li><li>Vital re-check in 6–8 hours</li><li>Flag to next shift in handoff</li><li>Watch for new NLP keyword triggers</li></ul></details>
+    </div>
+
+    <div class="resident" style="background:#FCEFE0;border-left:6px solid #E67E22">
+      <div class="resident-head">
+        <div>
+          <span class="badge" style="background:#E67E22">Yellow · 48/100</span>
+          <strong class="rid">R1031</strong>
+          <span class="muted">· 90F · A — Long-Term</span>
+        </div>
+        
+      </div>
+      <div class="drivers"><strong>Top drivers:</strong> <span class="muted">ADL decline (7-day) · Blood-pressure volatility (72h) · Recent systolic BP</span></div>
+      <details><summary>Clinical pathway</summary><ul><li>RN check-in within shift</li><li>Vital re-check in 6–8 hours</li><li>Flag to next shift in handoff</li><li>Watch for new NLP keyword triggers</li></ul></details>
+    </div>
+
+    <div class="resident" style="background:#FCEFE0;border-left:6px solid #E67E22">
+      <div class="resident-head">
+        <div>
+          <span class="badge" style="background:#E67E22">Yellow · 48/100</span>
+          <strong class="rid">R1374</strong>
+          <span class="muted">· 87F · D — Skilled Rehab</span>
+        </div>
+        <span class='actual'>⚠ Actual event in 72h</span>
+      </div>
+      <div class="drivers"><strong>Top drivers:</strong> <span class="muted">Recent systolic BP · Heart-rate volatility (72h) · O₂ saturation volatility (72h)</span></div>
+      <details><summary>Clinical pathway</summary><ul><li>RN check-in within shift</li><li>Vital re-check in 6–8 hours</li><li>Flag to next shift in handoff</li><li>Watch for new NLP keyword triggers</li></ul></details>
+    </div>
+
+    <div class="resident" style="background:#FCEFE0;border-left:6px solid #E67E22">
+      <div class="resident-head">
+        <div>
+          <span class="badge" style="background:#E67E22">Yellow · 48/100</span>
+          <strong class="rid">R1193</strong>
+          <span class="muted">· 90F · A — Long-Term</span>
+        </div>
+        <span class='actual'>⚠ Actual event in 72h</span>
+      </div>
+      <div class="drivers"><strong>Top drivers:</strong> <span class="muted">ADL decline (7-day) · Recent temperature · Advanced age</span></div>
+      <details><summary>Clinical pathway</summary><ul><li>RN check-in within shift</li><li>Vital re-check in 6–8 hours</li><li>Flag to next shift in handoff</li><li>Watch for new NLP keyword triggers</li></ul></details>
+    </div>
+
+    <div class="resident" style="background:#FCEFE0;border-left:6px solid #E67E22">
+      <div class="resident-head">
+        <div>
+          <span class="badge" style="background:#E67E22">Yellow · 48/100</span>
+          <strong class="rid">R1274</strong>
+          <span class="muted">· 80F · B — Long-Term</span>
+        </div>
+        
+      </div>
+      <div class="drivers"><strong>Top drivers:</strong> <span class="muted">Recent temperature · Recent systolic BP · Length of stay</span></div>
+      <details><summary>Clinical pathway</summary><ul><li>RN check-in within shift</li><li>Vital re-check in 6–8 hours</li><li>Flag to next shift in handoff</li><li>Watch for new NLP keyword triggers</li></ul></details>
+    </div>
+
+    <div class="resident" style="background:#FCEFE0;border-left:6px solid #E67E22">
+      <div class="resident-head">
+        <div>
+          <span class="badge" style="background:#E67E22">Yellow · 48/100</span>
+          <strong class="rid">R1114</strong>
+          <span class="muted">· 92M · B — Long-Term</span>
+        </div>
+        
+      </div>
+      <div class="drivers"><strong>Top drivers:</strong> <span class="muted">Days since last hospitalization · Blood-pressure volatility (72h) · Advanced age</span></div>
+      <details><summary>Clinical pathway</summary><ul><li>RN check-in within shift</li><li>Vital re-check in 6–8 hours</li><li>Flag to next shift in handoff</li><li>Watch for new NLP keyword triggers</li></ul></details>
+    </div>
+
+    <div class="resident" style="background:#FCEFE0;border-left:6px solid #E67E22">
+      <div class="resident-head">
+        <div>
+          <span class="badge" style="background:#E67E22">Yellow · 48/100</span>
+          <strong class="rid">R1126</strong>
+          <span class="muted">· 87M · A — Long-Term</span>
+        </div>
+        <span class='actual'>⚠ Actual event in 72h</span>
+      </div>
+      <div class="drivers"><strong>Top drivers:</strong> <span class="muted">Recent systolic BP · Temperature volatility (72h) · Advanced age</span></div>
+      <details><summary>Clinical pathway</summary><ul><li>RN check-in within shift</li><li>Vital re-check in 6–8 hours</li><li>Flag to next shift in handoff</li><li>Watch for new NLP keyword triggers</li></ul></details>
+    </div>
+
+    <div class="resident" style="background:#FCEFE0;border-left:6px solid #E67E22">
+      <div class="resident-head">
+        <div>
+          <span class="badge" style="background:#E67E22">Yellow · 48/100</span>
+          <strong class="rid">R1138</strong>
+          <span class="muted">· 78F · C — Memory Care</span>
+        </div>
+        
+      </div>
+      <div class="drivers"><strong>Top drivers:</strong> <span class="muted">Recent O₂ saturation · Heart-rate volatility (72h) · Length of stay</span></div>
+      <details><summary>Clinical pathway</summary><ul><li>RN check-in within shift</li><li>Vital re-check in 6–8 hours</li><li>Flag to next shift in handoff</li><li>Watch for new NLP keyword triggers</li></ul></details>
+    </div>
+
+    <div class="resident" style="background:#FCEFE0;border-left:6px solid #E67E22">
+      <div class="resident-head">
+        <div>
+          <span class="badge" style="background:#E67E22">Yellow · 48/100</span>
+          <strong class="rid">R1094</strong>
+          <span class="muted">· 85F · A — Long-Term</span>
+        </div>
+        <span class='actual'>⚠ Actual event in 72h</span>
+      </div>
+      <div class="drivers"><strong>Top drivers:</strong> <span class="muted">ADL decline (7-day) · O₂ saturation volatility (72h) · Length of stay</span></div>
+      <details><summary>Clinical pathway</summary><ul><li>RN check-in within shift</li><li>Vital re-check in 6–8 hours</li><li>Flag to next shift in handoff</li><li>Watch for new NLP keyword triggers</li></ul></details>
+    </div>
+
+    <div class="resident" style="background:#FCEFE0;border-left:6px solid #E67E22">
+      <div class="resident-head">
+        <div>
+          <span class="badge" style="background:#E67E22">Yellow · 47/100</span>
+          <strong class="rid">R1270</strong>
+          <span class="muted">· 78M · D — Skilled Rehab</span>
+        </div>
+        
+      </div>
+      <div class="drivers"><strong>Top drivers:</strong> <span class="muted">Blood-pressure volatility (72h) · Recent systolic BP · ADL decline (7-day)</span></div>
+      <details><summary>Clinical pathway</summary><ul><li>RN check-in within shift</li><li>Vital re-check in 6–8 hours</li><li>Flag to next shift in handoff</li><li>Watch for new NLP keyword triggers</li></ul></details>
+    </div>
+
+    <div class="resident" style="background:#FCEFE0;border-left:6px solid #E67E22">
+      <div class="resident-head">
+        <div>
+          <span class="badge" style="background:#E67E22">Yellow · 47/100</span>
+          <strong class="rid">R1278</strong>
+          <span class="muted">· 88F · A — Long-Term</span>
+        </div>
+        
+      </div>
+      <div class="drivers"><strong>Top drivers:</strong> <span class="muted">Recent temperature · Recent systolic BP · Length of stay</span></div>
+      <details><summary>Clinical pathway</summary><ul><li>RN check-in within shift</li><li>Vital re-check in 6–8 hours</li><li>Flag to next shift in handoff</li><li>Watch for new NLP keyword triggers</li></ul></details>
+    </div>
+
+    <div class="resident" style="background:#FCEFE0;border-left:6px solid #E67E22">
+      <div class="resident-head">
+        <div>
+          <span class="badge" style="background:#E67E22">Yellow · 47/100</span>
+          <strong class="rid">R1239</strong>
+          <span class="muted">· 81F · B — Long-Term</span>
+        </div>
+        <span class='actual'>⚠ Actual event in 72h</span>
+      </div>
+      <div class="drivers"><strong>Top drivers:</strong> <span class="muted">Temperature volatility (72h) · Days since last hospitalization · Blood-pressure volatility (72h)</span></div>
+      <details><summary>Clinical pathway</summary><ul><li>RN check-in within shift</li><li>Vital re-check in 6–8 hours</li><li>Flag to next shift in handoff</li><li>Watch for new NLP keyword triggers</li></ul></details>
+    </div>
+
+    <div class="resident" style="background:#FCEFE0;border-left:6px solid #E67E22">
+      <div class="resident-head">
+        <div>
+          <span class="badge" style="background:#E67E22">Yellow · 47/100</span>
+          <strong class="rid">R1145</strong>
+          <span class="muted">· 84M · A — Long-Term</span>
+        </div>
+        
+      </div>
+      <div class="drivers"><strong>Top drivers:</strong> <span class="muted">ADL decline (7-day) · O₂ saturation volatility (72h) · Heart-rate volatility (72h)</span></div>
+      <details><summary>Clinical pathway</summary><ul><li>RN check-in within shift</li><li>Vital re-check in 6–8 hours</li><li>Flag to next shift in handoff</li><li>Watch for new NLP keyword triggers</li></ul></details>
+    </div>
+
+    <div class="resident" style="background:#FCEFE0;border-left:6px solid #E67E22">
+      <div class="resident-head">
+        <div>
+          <span class="badge" style="background:#E67E22">Yellow · 47/100</span>
+          <strong class="rid">R1144</strong>
+          <span class="muted">· 81M · C — Memory Care</span>
+        </div>
+        
+      </div>
+      <div class="drivers"><strong>Top drivers:</strong> <span class="muted">ADL decline (7-day) · Recent temperature · O₂ saturation volatility (72h)</span></div>
+      <details><summary>Clinical pathway</summary><ul><li>RN check-in within shift</li><li>Vital re-check in 6–8 hours</li><li>Flag to next shift in handoff</li><li>Watch for new NLP keyword triggers</li></ul></details>
+    </div>
+
+    <div class="resident" style="background:#FCEFE0;border-left:6px solid #E67E22">
+      <div class="resident-head">
+        <div>
+          <span class="badge" style="background:#E67E22">Yellow · 47/100</span>
+          <strong class="rid">R1001</strong>
+          <span class="muted">· 89M · A — Long-Term</span>
+        </div>
+        <span class='actual'>⚠ Actual event in 72h</span>
+      </div>
+      <div class="drivers"><strong>Top drivers:</strong> <span class="muted">Advanced age · Days since last hospitalization · Staffing inconsistency</span></div>
+      <details><summary>Clinical pathway</summary><ul><li>RN check-in within shift</li><li>Vital re-check in 6–8 hours</li><li>Flag to next shift in handoff</li><li>Watch for new NLP keyword triggers</li></ul></details>
+    </div>
+
+    <div class="resident" style="background:#FCEFE0;border-left:6px solid #E67E22">
+      <div class="resident-head">
+        <div>
+          <span class="badge" style="background:#E67E22">Yellow · 47/100</span>
+          <strong class="rid">R1395</strong>
+          <span class="muted">· 78F · B — Long-Term</span>
+        </div>
+        
+      </div>
+      <div class="drivers"><strong>Top drivers:</strong> <span class="muted">Recent temperature · ADL decline (7-day) · Blood-pressure volatility (72h)</span></div>
+      <details><summary>Clinical pathway</summary><ul><li>RN check-in within shift</li><li>Vital re-check in 6–8 hours</li><li>Flag to next shift in handoff</li><li>Watch for new NLP keyword triggers</li></ul></details>
+    </div>
+
+    <div class="resident" style="background:#FCEFE0;border-left:6px solid #E67E22">
+      <div class="resident-head">
+        <div>
+          <span class="badge" style="background:#E67E22">Yellow · 47/100</span>
+          <strong class="rid">R1380</strong>
+          <span class="muted">· 77M · A — Long-Term</span>
+        </div>
+        
+      </div>
+      <div class="drivers"><strong>Top drivers:</strong> <span class="muted">Heart-rate volatility (72h) · Blood-pressure volatility (72h) · O₂ saturation volatility (72h)</span></div>
+      <details><summary>Clinical pathway</summary><ul><li>RN check-in within shift</li><li>Vital re-check in 6–8 hours</li><li>Flag to next shift in handoff</li><li>Watch for new NLP keyword triggers</li></ul></details>
+    </div>
+
+    <div class="resident" style="background:#FCEFE0;border-left:6px solid #E67E22">
+      <div class="resident-head">
+        <div>
+          <span class="badge" style="background:#E67E22">Yellow · 47/100</span>
+          <strong class="rid">R1205</strong>
+          <span class="muted">· 91F · C — Memory Care</span>
+        </div>
+        
+      </div>
+      <div class="drivers"><strong>Top drivers:</strong> <span class="muted">Heart-rate volatility (72h) · ADL decline (7-day) · Days since last hospitalization</span></div>
+      <details><summary>Clinical pathway</summary><ul><li>RN check-in within shift</li><li>Vital re-check in 6–8 hours</li><li>Flag to next shift in handoff</li><li>Watch for new NLP keyword triggers</li></ul></details>
+    </div>
+
+    <div class="resident" style="background:#FCEFE0;border-left:6px solid #E67E22">
+      <div class="resident-head">
+        <div>
+          <span class="badge" style="background:#E67E22">Yellow · 47/100</span>
+          <strong class="rid">R1222</strong>
+          <span class="muted">· 82F · C — Memory Care</span>
+        </div>
+        <span class='actual'>⚠ Actual event in 72h</span>
+      </div>
+      <div class="drivers"><strong>Top drivers:</strong> <span class="muted">Temperature volatility (72h) · ADL decline (7-day) · Blood-pressure volatility (72h)</span></div>
+      <details><summary>Clinical pathway</summary><ul><li>RN check-in within shift</li><li>Vital re-check in 6–8 hours</li><li>Flag to next shift in handoff</li><li>Watch for new NLP keyword triggers</li></ul></details>
+    </div>
+
+    <div class="resident" style="background:#FCEFE0;border-left:6px solid #E67E22">
+      <div class="resident-head">
+        <div>
+          <span class="badge" style="background:#E67E22">Yellow · 47/100</span>
+          <strong class="rid">R1282</strong>
+          <span class="muted">· 80F · C — Memory Care</span>
+        </div>
+        
+      </div>
+      <div class="drivers"><strong>Top drivers:</strong> <span class="muted">Blood-pressure volatility (72h) · Length of stay</span></div>
+      <details><summary>Clinical pathway</summary><ul><li>RN check-in within shift</li><li>Vital re-check in 6–8 hours</li><li>Flag to next shift in handoff</li><li>Watch for new NLP keyword triggers</li></ul></details>
+    </div>
+
+    <div class="resident" style="background:#FCEFE0;border-left:6px solid #E67E22">
+      <div class="resident-head">
+        <div>
+          <span class="badge" style="background:#E67E22">Yellow · 46/100</span>
+          <strong class="rid">R1231</strong>
+          <span class="muted">· 78M · C — Memory Care</span>
+        </div>
+        
+      </div>
+      <div class="drivers"><strong>Top drivers:</strong> <span class="muted">Blood-pressure volatility (72h) · O₂ saturation volatility (72h) · Staffing inconsistency</span></div>
+      <details><summary>Clinical pathway</summary><ul><li>RN check-in within shift</li><li>Vital re-check in 6–8 hours</li><li>Flag to next shift in handoff</li><li>Watch for new NLP keyword triggers</li></ul></details>
+    </div>
+
+    <div class="resident" style="background:#FCEFE0;border-left:6px solid #E67E22">
+      <div class="resident-head">
+        <div>
+          <span class="badge" style="background:#E67E22">Yellow · 46/100</span>
+          <strong class="rid">R1354</strong>
+          <span class="muted">· 73M · B — Long-Term</span>
+        </div>
+        
+      </div>
+      <div class="drivers"><strong>Top drivers:</strong> <span class="muted">ADL decline (7-day) · Blood-pressure volatility (72h) · Heart-rate volatility (72h)</span></div>
+      <details><summary>Clinical pathway</summary><ul><li>RN check-in within shift</li><li>Vital re-check in 6–8 hours</li><li>Flag to next shift in handoff</li><li>Watch for new NLP keyword triggers</li></ul></details>
+    </div>
+
+    <div class="resident" style="background:#FCEFE0;border-left:6px solid #E67E22">
+      <div class="resident-head">
+        <div>
+          <span class="badge" style="background:#E67E22">Yellow · 46/100</span>
+          <strong class="rid">R1162</strong>
+          <span class="muted">· 78M · A — Long-Term</span>
+        </div>
+        <span class='actual'>⚠ Actual event in 72h</span>
+      </div>
+      <div class="drivers"><strong>Top drivers:</strong> <span class="muted">O₂ saturation volatility (72h) · Blood-pressure volatility (72h) · Recent O₂ saturation</span></div>
+      <details><summary>Clinical pathway</summary><ul><li>RN check-in within shift</li><li>Vital re-check in 6–8 hours</li><li>Flag to next shift in handoff</li><li>Watch for new NLP keyword triggers</li></ul></details>
+    </div>
+
+    <div class="resident" style="background:#FCEFE0;border-left:6px solid #E67E22">
+      <div class="resident-head">
+        <div>
+          <span class="badge" style="background:#E67E22">Yellow · 46/100</span>
+          <strong class="rid">R1076</strong>
+          <span class="muted">· 87M · C — Memory Care</span>
+        </div>
+        
+      </div>
+      <div class="drivers"><strong>Top drivers:</strong> <span class="muted">Heart-rate volatility (72h) · O₂ saturation volatility (72h) · ADL decline (7-day)</span></div>
+      <details><summary>Clinical pathway</summary><ul><li>RN check-in within shift</li><li>Vital re-check in 6–8 hours</li><li>Flag to next shift in handoff</li><li>Watch for new NLP keyword triggers</li></ul></details>
+    </div>
+
+    <div class="resident" style="background:#FCEFE0;border-left:6px solid #E67E22">
+      <div class="resident-head">
+        <div>
+          <span class="badge" style="background:#E67E22">Yellow · 46/100</span>
+          <strong class="rid">R1017</strong>
+          <span class="muted">· 78M · C — Memory Care</span>
+        </div>
+        
+      </div>
+      <div class="drivers"><strong>Top drivers:</strong> <span class="muted">Blood-pressure volatility (72h) · Recent temperature · Heart-rate volatility (72h)</span></div>
+      <details><summary>Clinical pathway</summary><ul><li>RN check-in within shift</li><li>Vital re-check in 6–8 hours</li><li>Flag to next shift in handoff</li><li>Watch for new NLP keyword triggers</li></ul></details>
+    </div>
+
+    <div class="resident" style="background:#FCEFE0;border-left:6px solid #E67E22">
+      <div class="resident-head">
+        <div>
+          <span class="badge" style="background:#E67E22">Yellow · 45/100</span>
+          <strong class="rid">R1150</strong>
+          <span class="muted">· 64M · B — Long-Term</span>
+        </div>
+        
+      </div>
+      <div class="drivers"><strong>Top drivers:</strong> <span class="muted">Days since last hospitalization · Blood-pressure volatility (72h) · Recent O₂ saturation</span></div>
+      <details><summary>Clinical pathway</summary><ul><li>RN check-in within shift</li><li>Vital re-check in 6–8 hours</li><li>Flag to next shift in handoff</li><li>Watch for new NLP keyword triggers</li></ul></details>
+    </div>
+
+    <div class="resident" style="background:#FCEFE0;border-left:6px solid #E67E22">
+      <div class="resident-head">
+        <div>
+          <span class="badge" style="background:#E67E22">Yellow · 45/100</span>
+          <strong class="rid">R1182</strong>
+          <span class="muted">· 82F · A — Long-Term</span>
+        </div>
+        
+      </div>
+      <div class="drivers"><strong>Top drivers:</strong> <span class="muted">Blood-pressure volatility (72h) · ADL decline (7-day) · Recent temperature</span></div>
+      <details><summary>Clinical pathway</summary><ul><li>RN check-in within shift</li><li>Vital re-check in 6–8 hours</li><li>Flag to next shift in handoff</li><li>Watch for new NLP keyword triggers</li></ul></details>
+    </div>
+
+    <div class="resident" style="background:#FCEFE0;border-left:6px solid #E67E22">
+      <div class="resident-head">
+        <div>
+          <span class="badge" style="background:#E67E22">Yellow · 45/100</span>
+          <strong class="rid">R1117</strong>
+          <span class="muted">· 78F · D — Skilled Rehab</span>
+        </div>
+        
+      </div>
+      <div class="drivers"><strong>Top drivers:</strong> <span class="muted">ADL decline (7-day) · Blood-pressure volatility (72h) · Abnormal lab values</span></div>
+      <details><summary>Clinical pathway</summary><ul><li>RN check-in within shift</li><li>Vital re-check in 6–8 hours</li><li>Flag to next shift in handoff</li><li>Watch for new NLP keyword triggers</li></ul></details>
+    </div>
+
+    <div class="resident" style="background:#FCEFE0;border-left:6px solid #E67E22">
+      <div class="resident-head">
+        <div>
+          <span class="badge" style="background:#E67E22">Yellow · 45/100</span>
+          <strong class="rid">R1255</strong>
+          <span class="muted">· 78F · D — Skilled Rehab</span>
+        </div>
+        <span class='actual'>⚠ Actual event in 72h</span>
+      </div>
+      <div class="drivers"><strong>Top drivers:</strong> <span class="muted">Blood-pressure volatility (72h) · Recent temperature · Length of stay</span></div>
+      <details><summary>Clinical pathway</summary><ul><li>RN check-in within shift</li><li>Vital re-check in 6–8 hours</li><li>Flag to next shift in handoff</li><li>Watch for new NLP keyword triggers</li></ul></details>
+    </div>
+
+    <div class="resident" style="background:#FCEFE0;border-left:6px solid #E67E22">
+      <div class="resident-head">
+        <div>
+          <span class="badge" style="background:#E67E22">Yellow · 45/100</span>
+          <strong class="rid">R1263</strong>
+          <span class="muted">· 84F · B — Long-Term</span>
+        </div>
+        
+      </div>
+      <div class="drivers"><strong>Top drivers:</strong> <span class="muted">Blood-pressure volatility (72h) · Recent temperature · Length of stay</span></div>
+      <details><summary>Clinical pathway</summary><ul><li>RN check-in within shift</li><li>Vital re-check in 6–8 hours</li><li>Flag to next shift in handoff</li><li>Watch for new NLP keyword triggers</li></ul></details>
+    </div>
+
+    <div class="resident" style="background:#FCEFE0;border-left:6px solid #E67E22">
+      <div class="resident-head">
+        <div>
+          <span class="badge" style="background:#E67E22">Yellow · 45/100</span>
+          <strong class="rid">R1382</strong>
+          <span class="muted">· 90F · D — Skilled Rehab</span>
+        </div>
+        
+      </div>
+      <div class="drivers"><strong>Top drivers:</strong> <span class="muted">ADL decline (7-day) · O₂ saturation volatility (72h) · Temperature volatility (72h)</span></div>
+      <details><summary>Clinical pathway</summary><ul><li>RN check-in within shift</li><li>Vital re-check in 6–8 hours</li><li>Flag to next shift in handoff</li><li>Watch for new NLP keyword triggers</li></ul></details>
+    </div>
+
+    <div class="resident" style="background:#FCEFE0;border-left:6px solid #E67E22">
+      <div class="resident-head">
+        <div>
+          <span class="badge" style="background:#E67E22">Yellow · 44/100</span>
+          <strong class="rid">R1336</strong>
+          <span class="muted">· 86M · C — Memory Care</span>
+        </div>
+        
+      </div>
+      <div class="drivers"><strong>Top drivers:</strong> <span class="muted">ADL decline (7-day) · Abnormal lab values · Temperature volatility (72h)</span></div>
+      <details><summary>Clinical pathway</summary><ul><li>RN check-in within shift</li><li>Vital re-check in 6–8 hours</li><li>Flag to next shift in handoff</li><li>Watch for new NLP keyword triggers</li></ul></details>
+    </div>
+
+    <div class="resident" style="background:#FCEFE0;border-left:6px solid #E67E22">
+      <div class="resident-head">
+        <div>
+          <span class="badge" style="background:#E67E22">Yellow · 44/100</span>
+          <strong class="rid">R1315</strong>
+          <span class="muted">· 102F · B — Long-Term</span>
+        </div>
+        <span class='actual'>⚠ Actual event in 72h</span>
+      </div>
+      <div class="drivers"><strong>Top drivers:</strong> <span class="muted">Advanced age · O₂ saturation volatility (72h) · ADL decline (7-day)</span></div>
+      <details><summary>Clinical pathway</summary><ul><li>RN check-in within shift</li><li>Vital re-check in 6–8 hours</li><li>Flag to next shift in handoff</li><li>Watch for new NLP keyword triggers</li></ul></details>
+    </div>
+
+    <div class="resident" style="background:#FCEFE0;border-left:6px solid #E67E22">
+      <div class="resident-head">
+        <div>
+          <span class="badge" style="background:#E67E22">Yellow · 44/100</span>
+          <strong class="rid">R1383</strong>
+          <span class="muted">· 95M · C — Memory Care</span>
+        </div>
+        
+      </div>
+      <div class="drivers"><strong>Top drivers:</strong> <span class="muted">Temperature volatility (72h) · Advanced age · Blood-pressure volatility (72h)</span></div>
+      <details><summary>Clinical pathway</summary><ul><li>RN check-in within shift</li><li>Vital re-check in 6–8 hours</li><li>Flag to next shift in handoff</li><li>Watch for new NLP keyword triggers</li></ul></details>
+    </div>
+
+    <div class="resident" style="background:#FCEFE0;border-left:6px solid #E67E22">
+      <div class="resident-head">
+        <div>
+          <span class="badge" style="background:#E67E22">Yellow · 44/100</span>
+          <strong class="rid">R1133</strong>
+          <span class="muted">· 76M · B — Long-Term</span>
+        </div>
+        
+      </div>
+      <div class="drivers"><strong>Top drivers:</strong> <span class="muted">ADL decline (7-day) · Length of stay · Days since last hospitalization</span></div>
+      <details><summary>Clinical pathway</summary><ul><li>RN check-in within shift</li><li>Vital re-check in 6–8 hours</li><li>Flag to next shift in handoff</li><li>Watch for new NLP keyword triggers</li></ul></details>
+    </div>
+
+    <div class="resident" style="background:#FCEFE0;border-left:6px solid #E67E22">
+      <div class="resident-head">
+        <div>
+          <span class="badge" style="background:#E67E22">Yellow · 44/100</span>
+          <strong class="rid">R1321</strong>
+          <span class="muted">· 86F · D — Skilled Rehab</span>
+        </div>
+        
+      </div>
+      <div class="drivers"><strong>Top drivers:</strong> <span class="muted">Recent temperature · Heart-rate volatility (72h) · Temperature volatility (72h)</span></div>
+      <details><summary>Clinical pathway</summary><ul><li>RN check-in within shift</li><li>Vital re-check in 6–8 hours</li><li>Flag to next shift in handoff</li><li>Watch for new NLP keyword triggers</li></ul></details>
+    </div>
+
+    <div class="resident" style="background:#FCEFE0;border-left:6px solid #E67E22">
+      <div class="resident-head">
+        <div>
+          <span class="badge" style="background:#E67E22">Yellow · 44/100</span>
+          <strong class="rid">R1284</strong>
+          <span class="muted">· 89F · A — Long-Term</span>
+        </div>
+        
+      </div>
+      <div class="drivers"><strong>Top drivers:</strong> <span class="muted">O₂ saturation volatility (72h) · ADL decline (7-day) · Blood-pressure volatility (72h)</span></div>
+      <details><summary>Clinical pathway</summary><ul><li>RN check-in within shift</li><li>Vital re-check in 6–8 hours</li><li>Flag to next shift in handoff</li><li>Watch for new NLP keyword triggers</li></ul></details>
+    </div>
+
+    <div class="resident" style="background:#FCEFE0;border-left:6px solid #E67E22">
+      <div class="resident-head">
+        <div>
+          <span class="badge" style="background:#E67E22">Yellow · 43/100</span>
+          <strong class="rid">R1180</strong>
+          <span class="muted">· 92F · B — Long-Term</span>
+        </div>
+        
+      </div>
+      <div class="drivers"><strong>Top drivers:</strong> <span class="muted">Blood-pressure volatility (72h) · Recent temperature · Days since last hospitalization</span></div>
+      <details><summary>Clinical pathway</summary><ul><li>RN check-in within shift</li><li>Vital re-check in 6–8 hours</li><li>Flag to next shift in handoff</li><li>Watch for new NLP keyword triggers</li></ul></details>
+    </div>
+
+    <div class="resident" style="background:#FCEFE0;border-left:6px solid #E67E22">
+      <div class="resident-head">
+        <div>
+          <span class="badge" style="background:#E67E22">Yellow · 43/100</span>
+          <strong class="rid">R1170</strong>
+          <span class="muted">· 79M · C — Memory Care</span>
+        </div>
+        
+      </div>
+      <div class="drivers"><strong>Top drivers:</strong> <span class="muted">O₂ saturation volatility (72h) · Blood-pressure volatility (72h) · ADL decline (7-day)</span></div>
+      <details><summary>Clinical pathway</summary><ul><li>RN check-in within shift</li><li>Vital re-check in 6–8 hours</li><li>Flag to next shift in handoff</li><li>Watch for new NLP keyword triggers</li></ul></details>
+    </div>
+
+    <div class="resident" style="background:#FCEFE0;border-left:6px solid #E67E22">
+      <div class="resident-head">
+        <div>
+          <span class="badge" style="background:#E67E22">Yellow · 43/100</span>
+          <strong class="rid">R1154</strong>
+          <span class="muted">· 73F · A — Long-Term</span>
+        </div>
+        
+      </div>
+      <div class="drivers"><strong>Top drivers:</strong> <span class="muted">Temperature volatility (72h) · ADL decline (7-day) · Recent temperature</span></div>
+      <details><summary>Clinical pathway</summary><ul><li>RN check-in within shift</li><li>Vital re-check in 6–8 hours</li><li>Flag to next shift in handoff</li><li>Watch for new NLP keyword triggers</li></ul></details>
+    </div>
+
+    <div class="resident" style="background:#FCEFE0;border-left:6px solid #E67E22">
+      <div class="resident-head">
+        <div>
+          <span class="badge" style="background:#E67E22">Yellow · 43/100</span>
+          <strong class="rid">R1186</strong>
+          <span class="muted">· 82M · A — Long-Term</span>
+        </div>
+        
+      </div>
+      <div class="drivers"><strong>Top drivers:</strong> <span class="muted">Abnormal lab values · ADL decline (7-day) · Days since last hospitalization</span></div>
+      <details><summary>Clinical pathway</summary><ul><li>RN check-in within shift</li><li>Vital re-check in 6–8 hours</li><li>Flag to next shift in handoff</li><li>Watch for new NLP keyword triggers</li></ul></details>
+    </div>
+
+    <div class="resident" style="background:#FCEFE0;border-left:6px solid #E67E22">
+      <div class="resident-head">
+        <div>
+          <span class="badge" style="background:#E67E22">Yellow · 43/100</span>
+          <strong class="rid">R1323</strong>
+          <span class="muted">· 93F · B — Long-Term</span>
+        </div>
+        
+      </div>
+      <div class="drivers"><strong>Top drivers:</strong> <span class="muted">Recent temperature · Advanced age · Concerning notes keywords (24h)</span></div>
+      <details><summary>Clinical pathway</summary><ul><li>RN check-in within shift</li><li>Vital re-check in 6–8 hours</li><li>Flag to next shift in handoff</li><li>Watch for new NLP keyword triggers</li></ul></details>
+    </div>
+
+    <div class="resident" style="background:#FCEFE0;border-left:6px solid #E67E22">
+      <div class="resident-head">
+        <div>
+          <span class="badge" style="background:#E67E22">Yellow · 43/100</span>
+          <strong class="rid">R1045</strong>
+          <span class="muted">· 78F · B — Long-Term</span>
+        </div>
+        
+      </div>
+      <div class="drivers"><strong>Top drivers:</strong> <span class="muted">Days since last hospitalization · Blood-pressure volatility (72h) · O₂ saturation volatility (72h)</span></div>
+      <details><summary>Clinical pathway</summary><ul><li>RN check-in within shift</li><li>Vital re-check in 6–8 hours</li><li>Flag to next shift in handoff</li><li>Watch for new NLP keyword triggers</li></ul></details>
+    </div>
+
+    <div class="resident" style="background:#FCEFE0;border-left:6px solid #E67E22">
+      <div class="resident-head">
+        <div>
+          <span class="badge" style="background:#E67E22">Yellow · 43/100</span>
+          <strong class="rid">R1381</strong>
+          <span class="muted">· 78F · D — Skilled Rehab</span>
+        </div>
+        <span class='actual'>⚠ Actual event in 72h</span>
+      </div>
+      <div class="drivers"><strong>Top drivers:</strong> <span class="muted">Length of stay · O₂ saturation volatility (72h) · Abnormal lab values</span></div>
+      <details><summary>Clinical pathway</summary><ul><li>RN check-in within shift</li><li>Vital re-check in 6–8 hours</li><li>Flag to next shift in handoff</li><li>Watch for new NLP keyword triggers</li></ul></details>
+    </div>
+
+    <div class="resident" style="background:#FCEFE0;border-left:6px solid #E67E22">
+      <div class="resident-head">
+        <div>
+          <span class="badge" style="background:#E67E22">Yellow · 43/100</span>
+          <strong class="rid">R1190</strong>
+          <span class="muted">· 73F · A — Long-Term</span>
+        </div>
+        
+      </div>
+      <div class="drivers"><strong>Top drivers:</strong> <span class="muted">Temperature volatility (72h) · ADL decline (7-day) · Blood-pressure volatility (72h)</span></div>
+      <details><summary>Clinical pathway</summary><ul><li>RN check-in within shift</li><li>Vital re-check in 6–8 hours</li><li>Flag to next shift in handoff</li><li>Watch for new NLP keyword triggers</li></ul></details>
+    </div>
+
+    <div class="resident" style="background:#FCEFE0;border-left:6px solid #E67E22">
+      <div class="resident-head">
+        <div>
+          <span class="badge" style="background:#E67E22">Yellow · 43/100</span>
+          <strong class="rid">R1143</strong>
+          <span class="muted">· 79M · B — Long-Term</span>
+        </div>
+        
+      </div>
+      <div class="drivers"><strong>Top drivers:</strong> <span class="muted">ADL decline (7-day) · Recent temperature · Length of stay</span></div>
+      <details><summary>Clinical pathway</summary><ul><li>RN check-in within shift</li><li>Vital re-check in 6–8 hours</li><li>Flag to next shift in handoff</li><li>Watch for new NLP keyword triggers</li></ul></details>
+    </div>
+
+    <div class="resident" style="background:#FCEFE0;border-left:6px solid #E67E22">
+      <div class="resident-head">
+        <div>
+          <span class="badge" style="background:#E67E22">Yellow · 43/100</span>
+          <strong class="rid">R1151</strong>
+          <span class="muted">· 89M · C — Memory Care</span>
+        </div>
+        
+      </div>
+      <div class="drivers"><strong>Top drivers:</strong> <span class="muted">Recent systolic BP · ADL decline (7-day) · Advanced age</span></div>
+      <details><summary>Clinical pathway</summary><ul><li>RN check-in within shift</li><li>Vital re-check in 6–8 hours</li><li>Flag to next shift in handoff</li><li>Watch for new NLP keyword triggers</li></ul></details>
+    </div>
+
+    <div class="resident" style="background:#FCEFE0;border-left:6px solid #E67E22">
+      <div class="resident-head">
+        <div>
+          <span class="badge" style="background:#E67E22">Yellow · 43/100</span>
+          <strong class="rid">R1109</strong>
+          <span class="muted">· 76M · B — Long-Term</span>
+        </div>
+        
+      </div>
+      <div class="drivers"><strong>Top drivers:</strong> <span class="muted">Recent temperature · Days since last hospitalization · Blood-pressure volatility (72h)</span></div>
+      <details><summary>Clinical pathway</summary><ul><li>RN check-in within shift</li><li>Vital re-check in 6–8 hours</li><li>Flag to next shift in handoff</li><li>Watch for new NLP keyword triggers</li></ul></details>
+    </div>
+
+    <div class="resident" style="background:#FCEFE0;border-left:6px solid #E67E22">
+      <div class="resident-head">
+        <div>
+          <span class="badge" style="background:#E67E22">Yellow · 43/100</span>
+          <strong class="rid">R1122</strong>
+          <span class="muted">· 86F · C — Memory Care</span>
+        </div>
+        
+      </div>
+      <div class="drivers"><strong>Top drivers:</strong> <span class="muted">ADL decline (7-day) · Recent temperature · Recent O₂ saturation</span></div>
+      <details><summary>Clinical pathway</summary><ul><li>RN check-in within shift</li><li>Vital re-check in 6–8 hours</li><li>Flag to next shift in handoff</li><li>Watch for new NLP keyword triggers</li></ul></details>
+    </div>
+
+    <div class="resident" style="background:#FCEFE0;border-left:6px solid #E67E22">
+      <div class="resident-head">
+        <div>
+          <span class="badge" style="background:#E67E22">Yellow · 43/100</span>
+          <strong class="rid">R1115</strong>
+          <span class="muted">· 81M · D — Skilled Rehab</span>
+        </div>
+        
+      </div>
+      <div class="drivers"><strong>Top drivers:</strong> <span class="muted">Blood-pressure volatility (72h) · O₂ saturation volatility (72h) · ADL decline (7-day)</span></div>
+      <details><summary>Clinical pathway</summary><ul><li>RN check-in within shift</li><li>Vital re-check in 6–8 hours</li><li>Flag to next shift in handoff</li><li>Watch for new NLP keyword triggers</li></ul></details>
+    </div>
+
+    <div class="resident" style="background:#FCEFE0;border-left:6px solid #E67E22">
+      <div class="resident-head">
+        <div>
+          <span class="badge" style="background:#E67E22">Yellow · 43/100</span>
+          <strong class="rid">R1129</strong>
+          <span class="muted">· 83M · B — Long-Term</span>
+        </div>
+        
+      </div>
+      <div class="drivers"><strong>Top drivers:</strong> <span class="muted">Recent temperature · Heart-rate volatility (72h) · Recent systolic BP</span></div>
+      <details><summary>Clinical pathway</summary><ul><li>RN check-in within shift</li><li>Vital re-check in 6–8 hours</li><li>Flag to next shift in handoff</li><li>Watch for new NLP keyword triggers</li></ul></details>
+    </div>
+
+    <div class="resident" style="background:#FCEFE0;border-left:6px solid #E67E22">
+      <div class="resident-head">
+        <div>
+          <span class="badge" style="background:#E67E22">Yellow · 43/100</span>
+          <strong class="rid">R1290</strong>
+          <span class="muted">· 75F · C — Memory Care</span>
+        </div>
+        
+      </div>
+      <div class="drivers"><strong>Top drivers:</strong> <span class="muted">Recent temperature · Blood-pressure volatility (72h) · Days since last hospitalization</span></div>
+      <details><summary>Clinical pathway</summary><ul><li>RN check-in within shift</li><li>Vital re-check in 6–8 hours</li><li>Flag to next shift in handoff</li><li>Watch for new NLP keyword triggers</li></ul></details>
+    </div>
+
+    <div class="resident" style="background:#FCEFE0;border-left:6px solid #E67E22">
+      <div class="resident-head">
+        <div>
+          <span class="badge" style="background:#E67E22">Yellow · 42/100</span>
+          <strong class="rid">R1208</strong>
+          <span class="muted">· 90M · B — Long-Term</span>
+        </div>
+        
+      </div>
+      <div class="drivers"><strong>Top drivers:</strong> <span class="muted">Advanced age · Heart-rate volatility (72h) · ADL decline (7-day)</span></div>
+      <details><summary>Clinical pathway</summary><ul><li>RN check-in within shift</li><li>Vital re-check in 6–8 hours</li><li>Flag to next shift in handoff</li><li>Watch for new NLP keyword triggers</li></ul></details>
+    </div>
+
+    <div class="resident" style="background:#FCEFE0;border-left:6px solid #E67E22">
+      <div class="resident-head">
+        <div>
+          <span class="badge" style="background:#E67E22">Yellow · 42/100</span>
+          <strong class="rid">R1121</strong>
+          <span class="muted">· 76F · C — Memory Care</span>
+        </div>
+        
+      </div>
+      <div class="drivers"><strong>Top drivers:</strong> <span class="muted">Blood-pressure volatility (72h) · Recent O₂ saturation · ADL decline (7-day)</span></div>
+      <details><summary>Clinical pathway</summary><ul><li>RN check-in within shift</li><li>Vital re-check in 6–8 hours</li><li>Flag to next shift in handoff</li><li>Watch for new NLP keyword triggers</li></ul></details>
+    </div>
+
+    <div class="resident" style="background:#FCEFE0;border-left:6px solid #E67E22">
+      <div class="resident-head">
+        <div>
+          <span class="badge" style="background:#E67E22">Yellow · 42/100</span>
+          <strong class="rid">R1153</strong>
+          <span class="muted">· 87F · A — Long-Term</span>
+        </div>
+        
+      </div>
+      <div class="drivers"><strong>Top drivers:</strong> <span class="muted">Blood-pressure volatility (72h) · O₂ saturation volatility (72h) · Advanced age</span></div>
+      <details><summary>Clinical pathway</summary><ul><li>RN check-in within shift</li><li>Vital re-check in 6–8 hours</li><li>Flag to next shift in handoff</li><li>Watch for new NLP keyword triggers</li></ul></details>
+    </div>
+
+    <div class="resident" style="background:#FCEFE0;border-left:6px solid #E67E22">
+      <div class="resident-head">
+        <div>
+          <span class="badge" style="background:#E67E22">Yellow · 42/100</span>
+          <strong class="rid">R1228</strong>
+          <span class="muted">· 93F · C — Memory Care</span>
+        </div>
+        
+      </div>
+      <div class="drivers"><strong>Top drivers:</strong> <span class="muted">ADL decline (7-day) · Days since last hospitalization · Recent temperature</span></div>
+      <details><summary>Clinical pathway</summary><ul><li>RN check-in within shift</li><li>Vital re-check in 6–8 hours</li><li>Flag to next shift in handoff</li><li>Watch for new NLP keyword triggers</li></ul></details>
+    </div>
+
+    <div class="resident" style="background:#FCEFE0;border-left:6px solid #E67E22">
+      <div class="resident-head">
+        <div>
+          <span class="badge" style="background:#E67E22">Yellow · 42/100</span>
+          <strong class="rid">R1058</strong>
+          <span class="muted">· 88M · D — Skilled Rehab</span>
+        </div>
+        
+      </div>
+      <div class="drivers"><strong>Top drivers:</strong> <span class="muted">ADL decline (7-day) · O₂ saturation volatility (72h) · Recent temperature</span></div>
+      <details><summary>Clinical pathway</summary><ul><li>RN check-in within shift</li><li>Vital re-check in 6–8 hours</li><li>Flag to next shift in handoff</li><li>Watch for new NLP keyword triggers</li></ul></details>
+    </div>
+
+    <div class="resident" style="background:#FCEFE0;border-left:6px solid #E67E22">
+      <div class="resident-head">
+        <div>
+          <span class="badge" style="background:#E67E22">Yellow · 42/100</span>
+          <strong class="rid">R1020</strong>
+          <span class="muted">· 88F · D — Skilled Rehab</span>
+        </div>
+        
+      </div>
+      <div class="drivers"><strong>Top drivers:</strong> <span class="muted">Heart-rate volatility (72h) · Recent temperature · Blood-pressure volatility (72h)</span></div>
+      <details><summary>Clinical pathway</summary><ul><li>RN check-in within shift</li><li>Vital re-check in 6–8 hours</li><li>Flag to next shift in handoff</li><li>Watch for new NLP keyword triggers</li></ul></details>
+    </div>
+
+    <div class="resident" style="background:#FCEFE0;border-left:6px solid #E67E22">
+      <div class="resident-head">
+        <div>
+          <span class="badge" style="background:#E67E22">Yellow · 42/100</span>
+          <strong class="rid">R1013</strong>
+          <span class="muted">· 102F · A — Long-Term</span>
+        </div>
+        
+      </div>
+      <div class="drivers"><strong>Top drivers:</strong> <span class="muted">ADL decline (7-day) · Advanced age · O₂ saturation volatility (72h)</span></div>
+      <details><summary>Clinical pathway</summary><ul><li>RN check-in within shift</li><li>Vital re-check in 6–8 hours</li><li>Flag to next shift in handoff</li><li>Watch for new NLP keyword triggers</li></ul></details>
+    </div>
+
+    <div class="resident" style="background:#FCEFE0;border-left:6px solid #E67E22">
+      <div class="resident-head">
+        <div>
+          <span class="badge" style="background:#E67E22">Yellow · 42/100</span>
+          <strong class="rid">R1173</strong>
+          <span class="muted">· 84M · B — Long-Term</span>
+        </div>
+        
+      </div>
+      <div class="drivers"><strong>Top drivers:</strong> <span class="muted">ADL decline (7-day) · Blood-pressure volatility (72h) · Temperature volatility (72h)</span></div>
+      <details><summary>Clinical pathway</summary><ul><li>RN check-in within shift</li><li>Vital re-check in 6–8 hours</li><li>Flag to next shift in handoff</li><li>Watch for new NLP keyword triggers</li></ul></details>
+    </div>
+
+    <div class="resident" style="background:#FCEFE0;border-left:6px solid #E67E22">
+      <div class="resident-head">
+        <div>
+          <span class="badge" style="background:#E67E22">Yellow · 42/100</span>
+          <strong class="rid">R1313</strong>
+          <span class="muted">· 90F · A — Long-Term</span>
+        </div>
+        
+      </div>
+      <div class="drivers"><strong>Top drivers:</strong> <span class="muted">ADL decline (7-day) · Length of stay · Temperature volatility (72h)</span></div>
+      <details><summary>Clinical pathway</summary><ul><li>RN check-in within shift</li><li>Vital re-check in 6–8 hours</li><li>Flag to next shift in handoff</li><li>Watch for new NLP keyword triggers</li></ul></details>
+    </div>
+
+    <div class="resident" style="background:#FCEFE0;border-left:6px solid #E67E22">
+      <div class="resident-head">
+        <div>
+          <span class="badge" style="background:#E67E22">Yellow · 42/100</span>
+          <strong class="rid">R1318</strong>
+          <span class="muted">· 88M · A — Long-Term</span>
+        </div>
+        
+      </div>
+      <div class="drivers"><strong>Top drivers:</strong> <span class="muted">ADL decline (7-day) · Temperature volatility (72h) · O₂ saturation volatility (72h)</span></div>
+      <details><summary>Clinical pathway</summary><ul><li>RN check-in within shift</li><li>Vital re-check in 6–8 hours</li><li>Flag to next shift in handoff</li><li>Watch for new NLP keyword triggers</li></ul></details>
+    </div>
+
+    <div class="resident" style="background:#FCEFE0;border-left:6px solid #E67E22">
+      <div class="resident-head">
+        <div>
+          <span class="badge" style="background:#E67E22">Yellow · 42/100</span>
+          <strong class="rid">R1100</strong>
+          <span class="muted">· 84M · A — Long-Term</span>
+        </div>
+        
+      </div>
+      <div class="drivers"><strong>Top drivers:</strong> <span class="muted">ADL decline (7-day) · O₂ saturation volatility (72h) · Abnormal lab values</span></div>
+      <details><summary>Clinical pathway</summary><ul><li>RN check-in within shift</li><li>Vital re-check in 6–8 hours</li><li>Flag to next shift in handoff</li><li>Watch for new NLP keyword triggers</li></ul></details>
+    </div>
+
+    <div class="resident" style="background:#FCEFE0;border-left:6px solid #E67E22">
+      <div class="resident-head">
+        <div>
+          <span class="badge" style="background:#E67E22">Yellow · 42/100</span>
+          <strong class="rid">R1277</strong>
+          <span class="muted">· 82F · B — Long-Term</span>
+        </div>
+        <span class='actual'>⚠ Actual event in 72h</span>
+      </div>
+      <div class="drivers"><strong>Top drivers:</strong> <span class="muted">ADL decline (7-day) · O₂ saturation volatility (72h) · Length of stay</span></div>
+      <details><summary>Clinical pathway</summary><ul><li>RN check-in within shift</li><li>Vital re-check in 6–8 hours</li><li>Flag to next shift in handoff</li><li>Watch for new NLP keyword triggers</li></ul></details>
+    </div>
+
+    <div class="resident" style="background:#FCEFE0;border-left:6px solid #E67E22">
+      <div class="resident-head">
+        <div>
+          <span class="badge" style="background:#E67E22">Yellow · 42/100</span>
+          <strong class="rid">R1258</strong>
+          <span class="muted">· 86M · A — Long-Term</span>
+        </div>
+        
+      </div>
+      <div class="drivers"><strong>Top drivers:</strong> <span class="muted">Heart-rate volatility (72h) · Recent temperature · Recent systolic BP</span></div>
+      <details><summary>Clinical pathway</summary><ul><li>RN check-in within shift</li><li>Vital re-check in 6–8 hours</li><li>Flag to next shift in handoff</li><li>Watch for new NLP keyword triggers</li></ul></details>
+    </div>
+
+    <div class="resident" style="background:#FCEFE0;border-left:6px solid #E67E22">
+      <div class="resident-head">
+        <div>
+          <span class="badge" style="background:#E67E22">Yellow · 41/100</span>
+          <strong class="rid">R1316</strong>
+          <span class="muted">· 84F · A — Long-Term</span>
+        </div>
+        
+      </div>
+      <div class="drivers"><strong>Top drivers:</strong> <span class="muted">O₂ saturation volatility (72h) · ADL decline (7-day) · Recent systolic BP</span></div>
+      <details><summary>Clinical pathway</summary><ul><li>RN check-in within shift</li><li>Vital re-check in 6–8 hours</li><li>Flag to next shift in handoff</li><li>Watch for new NLP keyword triggers</li></ul></details>
+    </div>
+
+    <div class="resident" style="background:#FCEFE0;border-left:6px solid #E67E22">
+      <div class="resident-head">
+        <div>
+          <span class="badge" style="background:#E67E22">Yellow · 41/100</span>
+          <strong class="rid">R1339</strong>
+          <span class="muted">· 87F · B — Long-Term</span>
+        </div>
+        <span class='actual'>⚠ Actual event in 72h</span>
+      </div>
+      <div class="drivers"><strong>Top drivers:</strong> <span class="muted">Length of stay · Heart-rate volatility (72h) · Advanced age</span></div>
+      <details><summary>Clinical pathway</summary><ul><li>RN check-in within shift</li><li>Vital re-check in 6–8 hours</li><li>Flag to next shift in handoff</li><li>Watch for new NLP keyword triggers</li></ul></details>
+    </div>
+
+    <div class="resident" style="background:#FCEFE0;border-left:6px solid #E67E22">
+      <div class="resident-head">
+        <div>
+          <span class="badge" style="background:#E67E22">Yellow · 41/100</span>
+          <strong class="rid">R1177</strong>
+          <span class="muted">· 81F · C — Memory Care</span>
+        </div>
+        
+      </div>
+      <div class="drivers"><strong>Top drivers:</strong> <span class="muted">ADL decline (7-day) · Recent systolic BP · Days since last hospitalization</span></div>
+      <details><summary>Clinical pathway</summary><ul><li>RN check-in within shift</li><li>Vital re-check in 6–8 hours</li><li>Flag to next shift in handoff</li><li>Watch for new NLP keyword triggers</li></ul></details>
+    </div>
+</div>
+
+<div class="panel" id="wing">
+  <h3>Risk distribution by wing</h3>
+  <p class="muted">Use this to reallocate experienced staff (HPPD) toward the hottest wing.</p>
+  <table>
+    <thead><tr><th>Wing</th><th>Residents</th><th>Avg Score</th><th>Red</th><th>Yellow</th></tr></thead>
+    <tbody><tr><td>C — Memory Care</td><td>88</td><td>42.0</td><td style='color:#C0392B;font-weight:600'>17</td><td style='color:#E67E22;font-weight:600'>26</td></tr>
+<tr><td>D — Skilled Rehab</td><td>83</td><td>40.8</td><td style='color:#C0392B;font-weight:600'>16</td><td style='color:#E67E22;font-weight:600'>22</td></tr>
+<tr><td>A — Long-Term</td><td>116</td><td>39.0</td><td style='color:#C0392B;font-weight:600'>14</td><td style='color:#E67E22;font-weight:600'>26</td></tr>
+<tr><td>B — Long-Term</td><td>113</td><td>37.7</td><td style='color:#C0392B;font-weight:600'>13</td><td style='color:#E67E22;font-weight:600'>26</td></tr></tbody>
+  </table>
+</div>
+
+<div class="panel" id="model">
+  <h3>What the model is paying attention to</h3>
+  <div class="fi-row"><div class="fi-label">ADL decline (7-day)</div><div class="fi-bar-wrap"><div class="fi-bar" style="width:100.0%"></div></div><div class="fi-val">0.136</div></div>
+<div class="fi-row"><div class="fi-label">Blood-pressure volatility (72h)</div><div class="fi-bar-wrap"><div class="fi-bar" style="width:81.4%"></div></div><div class="fi-val">0.111</div></div>
+<div class="fi-row"><div class="fi-label">Recent temperature</div><div class="fi-bar-wrap"><div class="fi-bar" style="width:73.6%"></div></div><div class="fi-val">0.100</div></div>
+<div class="fi-row"><div class="fi-label">O₂ saturation volatility (72h)</div><div class="fi-bar-wrap"><div class="fi-bar" style="width:69.7%"></div></div><div class="fi-val">0.095</div></div>
+<div class="fi-row"><div class="fi-label">Temperature volatility (72h)</div><div class="fi-bar-wrap"><div class="fi-bar" style="width:60.5%"></div></div><div class="fi-val">0.082</div></div>
+<div class="fi-row"><div class="fi-label">Length of stay</div><div class="fi-bar-wrap"><div class="fi-bar" style="width:56.6%"></div></div><div class="fi-val">0.077</div></div>
+<div class="fi-row"><div class="fi-label">Recent systolic BP</div><div class="fi-bar-wrap"><div class="fi-bar" style="width:56.0%"></div></div><div class="fi-val">0.076</div></div>
+<div class="fi-row"><div class="fi-label">Days since last hospitalization</div><div class="fi-bar-wrap"><div class="fi-bar" style="width:55.1%"></div></div><div class="fi-val">0.075</div></div>
+<div class="fi-row"><div class="fi-label">Heart-rate volatility (72h)</div><div class="fi-bar-wrap"><div class="fi-bar" style="width:53.4%"></div></div><div class="fi-val">0.073</div></div>
+<div class="fi-row"><div class="fi-label">Advanced age</div><div class="fi-bar-wrap"><div class="fi-bar" style="width:47.7%"></div></div><div class="fi-val">0.065</div></div>
+  <div class="metrics-grid">
+    <div class="metric-card"><div class="muted">AUC (held-out)</div><div class="v">0.598</div></div>
+    <div class="metric-card"><div class="muted">Precision @ Red</div><div class="v">0.333</div></div>
+    <div class="metric-card"><div class="muted">Recall @ Red</div><div class="v">0.208</div></div>
+    <div class="metric-card"><div class="muted">Red-tier rate</div><div class="v">15%</div></div>
+  </div>
+  <p class="muted">Reported on synthetic 400-resident cohort. Real EHR data should produce
+  AUC in the 0.75–0.85 range with 18–24 months of training history.</p>
+</div>
+
+<footer>
+  Prototype · Synthetic data · Not for clinical use.
+  Deploy behind facility SSO and BAA-covered infrastructure before going live.
+</footer>
+
+</div>
+<script>
+  document.querySelectorAll('.tab').forEach(t => {
+    t.addEventListener('click', () => {
+      document.querySelectorAll('.tab').forEach(x => x.classList.remove('active'));
+      document.querySelectorAll('.panel').forEach(x => x.classList.remove('active'));
+      t.classList.add('active');
+      document.getElementById(t.dataset.tab).classList.add('active');
+    });
+  });
+</script>
+</body></html>
